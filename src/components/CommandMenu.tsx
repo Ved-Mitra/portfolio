@@ -30,6 +30,13 @@ export interface CommandBlogItem {
 
 const EMAIL = "vermavedmitra@gmail.com";
 
+function isInputFocused(e: KeyboardEvent) {
+  const target = e.target as HTMLElement | null;
+  if (!target) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || target.isContentEditable;
+}
+
 export default function CommandMenu({
   projects,
   posts,
@@ -62,13 +69,6 @@ export default function CommandMenu({
       window.removeEventListener("open-command-menu", onCustomOpen);
     };
   }, []);
-
-  function isInputFocused(e: KeyboardEvent) {
-    const target = e.target as HTMLElement | null;
-    if (!target) return false;
-    const tag = target.tagName;
-    return tag === "INPUT" || tag === "TEXTAREA" || target.isContentEditable;
-  }
 
   function navigate(href: string) {
     setOpen(false);

@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
+import { FaLinkedin } from "react-icons/fa";
+import { SiGithub } from "react-icons/si";
 import { SectionBand, SectionHeader } from "@/components/GridFrame";
 import LiveClock from "@/components/LiveClock";
 import ProjectTile from "@/components/ProjectTile";
@@ -68,7 +70,7 @@ export default function Home() {
                   aria-label="GitHub"
                   className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-surface text-muted transition-colors hover:border-foreground/30 hover:text-foreground"
                 >
-                  <Github className="h-3.5 w-3.5" />
+                  <SiGithub className="h-3.5 w-3.5" />
                 </a>
                 <a
                   href="https://linkedin.com/in/ved-mitra-verma-64a753313"
@@ -77,7 +79,7 @@ export default function Home() {
                   aria-label="LinkedIn"
                   className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-surface text-muted transition-colors hover:border-foreground/30 hover:text-foreground"
                 >
-                  <Linkedin className="h-3.5 w-3.5" />
+                  <FaLinkedin className="h-3.5 w-3.5" />
                 </a>
                 <a
                   href="https://x.com/MitraVedxyz"
