@@ -6,7 +6,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import CommandMenu from "@/components/CommandMenu";
+import TerminalModal from "@/components/TerminalModal";
 import { ProjectData } from "@/data/projects";
+import { getTechStack } from "@/helpers/techSkills";
 import { getAllPosts } from "@/lib/blogs";
 
 const geistSans = Geist({
@@ -33,16 +35,42 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const allPosts = getAllPosts();
+
   const commandProjects = ProjectData.map((p) => ({
     slug: p.slug,
     title: p.title,
     category: p.category,
   }));
 
-  const commandPosts = getAllPosts().map((post) => ({
+  const commandPosts = allPosts.map((post) => ({
     slug: post.slug,
     title: post.title,
     date: post.date,
+  }));
+
+  const terminalProjects = ProjectData.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    tagline: p.tagline,
+    category: p.category,
+    status: p.status,
+    techStack: p.techStack,
+    githubUrl: p.links.find((l) => l.label === "GitHub")?.url,
+  }));
+
+  const terminalPosts = allPosts.map((post) => ({
+    slug: post.slug,
+    title: post.title,
+    date: post.date,
+    readingTime: post.readingTime,
+    summary: post.summary,
+  }));
+
+  const terminalSkills = getTechStack().map((category) => ({
+    categoryName: category.categoryName,
+    code: category.code,
+    items: category.items.map((item) => item.name),
   }));
 
   return (
@@ -59,6 +87,11 @@ export default function RootLayout({
           </main>
           <Footer />
           <CommandMenu projects={commandProjects} posts={commandPosts} />
+          <TerminalModal
+            projects={terminalProjects}
+            posts={terminalPosts}
+            skills={terminalSkills}
+          />
           <Analytics />
         </ThemeProvider>
       </body>
