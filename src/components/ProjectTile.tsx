@@ -1,83 +1,97 @@
-import React from "react";
-import { Project } from "@/helpers/projects";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import type { Project, ProjectStatus } from "@/data/projects";
 
-export default function ProjectTile({ project }: { project: Project }) {
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "working":
-        return { color: "text-yellow-400", label: "Working" };
-      case "some version completed":
-        return { color: "text-orange-400", label: "More Work Needed" };
-      case "completed":
-        return { color: "text-green-400", label: "Completed" };
-      default:
-        return { color: "text-primary", label: status };
-    }
-  };
-
-  // const hoverStyles = getHoverStyles(project.status);
-  const badge = getStatusBadge(project.status);
-  
-  const projectId = project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+function StatusBadge({ status }: { status: ProjectStatus }) {
+  const dotColor =
+    status === "Active"
+      ? "bg-amber-400"
+      : status === "v1 Complete"
+        ? "bg-accent"
+        : "bg-emerald-500";
 
   return (
-    <div 
-      id={projectId}
-      className="group flex flex-col justify-between h-full bg-surface border border-accent p-8 rounded-3xl transition-all duration-500 overflow-hidden relative"
-    >
-      <div className="relative z-10 flex flex-col gap-6 flex-grow">
-        
-      
-        <div className="flex justify-between items-start gap-4">
-          <h3 className="text-3xl font-extrabold text-foreground transition-colors duration-300">
-            {project.title}
+    <span className="inline-flex items-center gap-1.5 rounded-[3px] border border-border bg-surface-subtle px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">
+      <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} aria-hidden="true" />
+      {status}
+    </span>
+  );
+}
+
+export default function ProjectTile({
+  project,
+  index,
+}: {
+  project: Project;
+  index?: number;
+}) {
+  const idxLabel =
+    typeof index === "number" ? String(index + 1).padStart(2, "0") : null;
+
+  return (
+    <article className="group flex h-full flex-col justify-between bg-surface p-6 transition-colors hover:bg-surface-subtle/50 sm:p-7">
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-subtle">
+            {idxLabel && <span className="text-accent tabular-nums">{idxLabel}</span>}
+            {idxLabel && <span>·</span>}
+            <span>{project.category}</span>
+          </div>
+          <StatusBadge status={project.status} />
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+            <Link
+              href={`/projects/${project.slug}`}
+              className="transition-colors hover:text-accent"
+            >
+              {project.title}
+            </Link>
           </h3>
-          <span className={`text-[10px] font-bold uppercase tracking-widest ${badge.color} whitespace-nowrap`}>
-            {badge.label}
-          </span>
+          <p className="text-sm leading-relaxed text-muted">{project.tagline}</p>
         </div>
-
-        <div className="text-foreground/80 text-sm leading-relaxed">
-          {project.description}
-        </div>
-
-      
-        {/* <div className="mt-2 flex-grow">
-          <div className="text-sm">
-            {project.features}
-          </div>
-        </div> */}
-
-        {project.links && project.links.length > 0 && (
-          <div className="flex flex-wrap gap-3 mt-4">
-            {project.links.map((link, idx) => (
-              <a 
-                key={idx}
-                href={link.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs font-bold uppercase tracking-widest text-foreground bg-white/5 hover:bg-white/10 px-4 py-2 rounded-xl border border-border transition-colors duration-300"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
-        )}
       </div>
 
-      <div className="relative z-10 mt-8 pt-6 border-t border-border/50">
-        <div className="flex flex-wrap gap-2.5">
+      <div className="mt-6 flex flex-col gap-4 border-t border-border pt-4">
+        <div className="flex flex-wrap gap-1.5">
           {project.techStack.map((tech) => (
-            <span 
-              key={tech} 
-              className="text-xs font-semibold text-foreground/80 bg-background/50 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-border transition-colors duration-300"
+            <span
+              key={tech}
+              className="rounded-[2px] border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-muted"
             >
               {tech}
             </span>
           ))}
         </div>
+
+        <div className="flex items-center justify-between gap-4">
+          <Link
+            href={`/projects/${project.slug}`}
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-foreground transition-colors hover:text-accent"
+          >
+            <span>Case study</span>
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+
+          {project.links.length > 0 && (
+            <div className="flex items-center gap-3">
+              {project.links.map((link) => (
+                <a
+                  key={link.url}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-mono text-xs text-muted transition-colors hover:text-foreground"
+                >
+                  <span>{link.label}</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </article>
   );
 }

@@ -1,96 +1,239 @@
-import ConnectWithMe from "@/components/ConnectWithMe";
-import DownloadResume from "@/components/DownloadResume";
-import { getTechStack } from "@/helpers/techSkills";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import { SectionBand, SectionHeader } from "@/components/GridFrame";
+import LiveClock from "@/components/LiveClock";
 import ProjectTile from "@/components/ProjectTile";
-import { getFeaturedProjects } from "@/helpers/featuredProjects";
+import { getFeaturedProjects } from "@/data/projects";
+import { getTechStack } from "@/helpers/techSkills";
+import { getAllPosts } from "@/lib/blogs";
 
 export default function Home() {
-    const techStack = getTechStack();
-    const featuredProjects = getFeaturedProjects();
+  const featuredProjects = getFeaturedProjects();
+  const techStack = getTechStack();
+  const recentPosts = getAllPosts().slice(0, 3);
 
-    return (
-        <div>
-            <div className="group flex flex-col gap-6 p-8 bg-zinc-900 border border-zinc-800 rounded-xl transition-all duration-500 hover:-translate-y-2 hover:border-zinc-700 hover:shadow-lg hover:shadow-emerald-500/10">
-                
-                <span className="text-xl text-zinc-400 group-hover:text-green-400 transition-colors text-left font-semibold">
-                    About Me ---
-                </span>
-                
-                <div className="flex flex-col md:flex-row items-center justify-center gap-8 w-full">
-                    
-                    <div className="w-64 h-64 md:w-72 md:h-72 rounded-full bg-surface border-2 border-border shadow-[0_0_30px_rgba(0,229,225,0.1)] shrink-0 flex items-center justify-center overflow-hidden">
-                        <img 
-                            src="/my-image.jpeg" 
-                            alt="My Profile Image" 
-                            className="object-cover w-full h-full transition-transform duration-500 ease-in group-hover:rotate-12"
-                        />
-                    </div>
+  return (
+    <div className="flex flex-col">
+      {/* 01 // HERO */}
+      <SectionBand className="bg-swiss-dots">
+        <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="flex flex-col justify-between gap-8 bg-background/90 p-6 sm:p-8 md:col-span-2">
+            <div className="space-y-5">
+              <div className="inline-flex items-center gap-2 rounded-[3px] border border-border bg-surface px-2.5 py-1 font-mono text-[11px] text-muted">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                <span>CS @ IIT Jodhpur · Systems &amp; Full-Stack</span>
+              </div>
 
-                    <div className="flex flex-col gap-3 text-center items-center justify-center h-full pt-4 md:pt-0 w-full overflow-hidden">
-                        
-                        <h1 className="text-3xl font-extrabold text-white tracking-tight">
-                            Ved Mitra Verma
-                        </h1>
-                    
-                        <h3 className="text-zinc-400 font-medium text-sm md:text-base tracking-wide text-center">
-                            Web & App Dev • GPU Programming • Systems
-                        </h3>
-                        
-                        <div className="flex justify-center mt-2">
-                            <img 
-                                src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&size=22&duration=2800&pause=900&color=00C2FF&center=true&vCenter=true&width=500&lines=Building+systems+projects;Full-stack+%26+Mobile+Development;GPU+Acceleration+%26+Kernel+Dev;Always+learning" 
-                                alt="Typing Animation"
-                                className="max-w-full"
-                            />
-                        </div>
-                        <p className="text-zinc-300 text-sm md:text-base leading-relaxed text-center">CS Student at <span className="bg-emerald-500/60 text-white px-1.5 py-0.5 rounded border border-emerald-500/30 font-medium">IIT Jodhpur</span> , I build things from scratch, understand from the root basics.</p>
+              <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
+                Ved Mitra Verma
+              </h1>
 
-                        <ConnectWithMe />
-                        <DownloadResume />
-                    </div>
-                </div>
+              <p className="max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+                I build things from scratch to understand how software works from first principles —
+                operating systems, reverse-mode autograd engines, GPU pipelines, and real-time
+                web &amp; mobile applications.
+              </p>
             </div>
 
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Link
+                  href="/projects"
+                  className="inline-flex items-center gap-2 rounded-[3px] bg-foreground px-4 py-2 font-mono text-xs font-medium text-background transition-opacity hover:opacity-90"
+                >
+                  <span>Explore Projects</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/blogs"
+                  className="inline-flex items-center gap-2 rounded-[3px] border border-border bg-surface px-4 py-2 font-mono text-xs font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-surface-subtle"
+                >
+                  <span>Read Writing</span>
+                </Link>
+                <Link
+                  href="/resume"
+                  className="inline-flex items-center gap-1.5 rounded-[3px] border border-border bg-surface px-3.5 py-2 font-mono text-xs text-muted transition-colors hover:border-foreground/30 hover:text-foreground"
+                >
+                  <span>Resume</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
 
-            <div className="group flex flex-col gap-6 p-8 mt-8 bg-zinc-900 border border-zinc-800 rounded-xl transition-all duration-500 hover:-translate-y-2 hover:border-zinc-700 hover:shadow-lg hover:shadow-emerald-500/10">
-                
-                <span className="text-xl text-zinc-400 group-hover:text-green-400 transition-colors text-left font-semibold">
-                    Technical Skills ---
-                </span>
-                
-                <p className="text-zinc-300 text-sm md:text-base leading-relaxed text-center max-w-2xl mx-auto">
-                    I'm a CS student at <span className="bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30 font-medium">IIT Jodhpur</span> who loves building systems from scratch. 
-                    I work across the stack, split between writing <span className="bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30 font-medium">low-level systems code</span> and building real-world software. 
-                    Whether that means optimizing GPU pipelines, tweaking memory allocation in a custom kernel, or shipping real-time, synchronized backends for <span className="bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/30 font-medium">web and mobile apps</span>, I just enjoy figuring out how things work under the hood.
-                </p>
-                <section className="flex flex-col gap-2">
-                        {techStack.map((category)=>(
-                            <div key={category.categoryName} className="flex flex-col">
-                                <div className="flex flex-wrap gap-1">
-                                    {category.items.map((skill)=>(
-                                        <div key = {skill.name} className="flex items-center gap-px bg-surface border border-border px-2 py-1 rounded-2xl hover:border-primary/50 hover:bg-surface/80 transition-all duration-300 shadow-sm">
-                                            <span className="flex items-center justify-center text-xl">{skill.icon}</span>
-                                            <span className="font-medium text-foreground">{skill.name}</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
-                </section>
+              <div className="flex items-center gap-2">
+                <a
+                  href="https://github.com/Ved-Mitra"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-surface text-muted transition-colors hover:border-foreground/30 hover:text-foreground"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href="https://linkedin.com/in/ved-mitra-verma-64a753313"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-surface text-muted transition-colors hover:border-foreground/30 hover:text-foreground"
+                >
+                  <Linkedin className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href="https://x.com/MitraVedxyz"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="X (Twitter)"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-surface font-mono text-xs text-muted transition-colors hover:border-foreground/30 hover:text-foreground"
+                >
+                  𝕏
+                </a>
+                <a
+                  href="mailto:vermavedmitra@gmail.com"
+                  aria-label="Email"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-surface text-muted transition-colors hover:border-foreground/30 hover:text-foreground"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <aside className="flex flex-col divide-y divide-border bg-surface">
+            <div className="flex items-center justify-between px-5 py-3">
+              <span className="font-mono text-[11px] uppercase tracking-widest text-subtle">
+                Jodhpur, IN
+              </span>
+              <LiveClock />
             </div>
 
-            <div className="group flex flex-col gap-6 p-8 mt-8 bg-zinc-900 border border-zinc-800 rounded-xl transition-all duration-500 hover:-translate-y-2 hover:border-zinc-700 hover:shadow-lg hover:shadow-emerald-500/10">
-                
-                <span className="text-xl text-zinc-400 group-hover:text-green-400 transition-colors text-left font-semibold">
-                    Featured Projects ---
-                </span>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
-                    {featuredProjects.map((project, idx) => (
-                        <ProjectTile key={idx} project={project} />
-                    ))}
-                </div>
+            <div className="flex flex-1 items-center justify-center p-6">
+              <div className="relative aspect-square w-44 overflow-hidden rounded-[4px] border border-border bg-surface-subtle sm:w-48">
+                <Image
+                  src="/my-image.jpeg"
+                  alt="Ved Mitra Verma"
+                  fill
+                  priority
+                  sizes="192px"
+                  className="object-cover"
+                />
+              </div>
             </div>
+
+            <div className="space-y-2 px-5 py-4">
+              <div className="font-mono text-[10px] uppercase tracking-widest text-subtle">
+                Currently Building
+              </div>
+              <div className="space-y-1.5 font-mono text-xs">
+                <Link
+                  href="/projects/autotype"
+                  className="flex items-center justify-between text-foreground transition-colors hover:text-accent"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                    <span>Autotype</span>
+                  </span>
+                  <span className="text-[11px] text-subtle">Rust</span>
+                </Link>
+                <Link
+                  href="/projects/speakify"
+                  className="flex items-center justify-between text-foreground transition-colors hover:text-accent"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                    <span>Speakify</span>
+                  </span>
+                  <span className="text-[11px] text-subtle">Flutter</span>
+                </Link>
+              </div>
+            </div>
+          </aside>
         </div>
-    );
+      </SectionBand>
+
+      {/* 02 // SELECTED PROJECTS */}
+      <SectionBand>
+        <SectionHeader
+          index="02"
+          title="Selected Projects"
+          href="/projects"
+          linkLabel="All projects"
+        />
+        <div className="grid grid-cols-1 gap-px bg-border md:grid-cols-2">
+          {featuredProjects.map((project, idx) => (
+            <ProjectTile key={project.slug} project={project} index={idx} />
+          ))}
+        </div>
+      </SectionBand>
+
+      {/* 03 // TECHNICAL STACK */}
+      <SectionBand>
+        <SectionHeader index="03" title="Technical Stack" />
+        <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2">
+          {techStack.map((category) => (
+            <div key={category.categoryName} className="flex flex-col gap-4 bg-surface p-6">
+              <div className="flex items-center justify-between border-b border-border pb-2.5">
+                <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground">
+                  {category.categoryName}
+                </h3>
+                <span className="font-mono text-[10px] text-accent">{category.code}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {category.items.map((skill) => (
+                  <div
+                    key={skill.name}
+                    className="inline-flex items-center gap-2 rounded-[3px] border border-border bg-background px-2.5 py-1.5 text-xs text-foreground transition-colors hover:border-foreground/30"
+                  >
+                    <span className="flex items-center justify-center">{skill.icon}</span>
+                    <span className="font-mono text-[11px]">{skill.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </SectionBand>
+
+      {/* 04 // RECENT WRITING */}
+      <SectionBand withCrosshairs={false}>
+        <SectionHeader
+          index="04"
+          title="Recent Writing"
+          href="/blogs"
+          linkLabel="All posts"
+        />
+        {recentPosts.length > 0 ? (
+          <div className="divide-y divide-border bg-surface">
+            {recentPosts.map((post) => (
+              <Link
+                key={post.slug}
+                href={`/blogs/${post.slug}`}
+                className="group flex flex-col justify-between gap-2 px-5 py-4 transition-colors hover:bg-surface-subtle sm:flex-row sm:items-center sm:px-7"
+              >
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-5">
+                  <time
+                    dateTime={post.date}
+                    className="shrink-0 font-mono text-xs text-subtle tabular-nums"
+                  >
+                    {post.date}
+                  </time>
+                  <span className="text-sm font-medium text-foreground transition-colors group-hover:text-accent sm:text-base">
+                    {post.title}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 font-mono text-[11px] text-subtle">
+                  <span>{post.readingTime}</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="bg-surface px-5 py-8 font-mono text-xs text-subtle sm:px-7">
+            Engineering notes coming soon.
+          </div>
+        )}
+      </SectionBand>
+    </div>
+  );
 }
