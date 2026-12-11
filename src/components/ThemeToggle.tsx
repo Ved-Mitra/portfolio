@@ -3,6 +3,11 @@
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import {
+  getIsThemeSweeping,
+  subscribeThemeSweep,
+  switchThemeWithSweep,
+} from "@/lib/themeTransition";
 
 const emptySubscribe = () => () => {};
 
@@ -13,6 +18,11 @@ export default function ThemeToggle() {
     () => true,
     () => false
   );
+  const isSweeping = useSyncExternalStore(
+    subscribeThemeSweep,
+    getIsThemeSweeping,
+    () => false
+  );
 
   const activeTheme = resolvedTheme ?? theme ?? "dark";
   const isDark = activeTheme === "dark";
@@ -20,10 +30,18 @@ export default function ThemeToggle() {
   return (
     <button
       type="button"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
+      disabled={isSweeping}
+      aria-busy={isSweeping}
+      onClick={() => switchThemeWithSweep(isDark ? "light" : "dark", setTheme)}
       aria-label={mounted ? `Switch to ${isDark ? "light" : "dark"} mode` : "Toggle color theme"}
-      title={mounted ? `Switch to ${isDark ? "light" : "dark"} mode` : "Toggle theme"}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-surface text-muted transition-colors hover:border-foreground/30 hover:text-foreground cursor-pointer"
+      title={
+        isSweeping
+          ? "Theme transition in progress..."
+          : mounted
+            ? `Switch to ${isDark ? "light" : "dark"} mode`
+            : "Toggle theme"
+      }
+      className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-surface text-muted transition-colors hover:border-foreground/30 hover:text-foreground disabled:cursor-wait disabled:opacity-50 cursor-pointer"
     >
       {mounted ? (
         isDark ? (

@@ -14,7 +14,9 @@ import {
   Moon,
   Search,
   Sun,
+  Terminal,
 } from "lucide-react";
+import { switchThemeWithSweep } from "@/lib/themeTransition";
 
 export interface CommandProjectItem {
   slug: string;
@@ -214,8 +216,8 @@ export default function CommandMenu({
             >
               <Command.Item
                 onSelect={() => {
-                  setTheme(isDark ? "light" : "dark");
                   setOpen(false);
+                  void switchThemeWithSweep(isDark ? "light" : "dark", setTheme);
                 }}
                 className="flex cursor-pointer items-center justify-between rounded-[3px] px-2.5 py-2 font-mono text-xs text-muted aria-selected:bg-surface-subtle aria-selected:text-foreground"
               >
@@ -226,6 +228,18 @@ export default function CommandMenu({
                     <Moon className="h-3.5 w-3.5" />
                   )}
                   <span>Toggle {isDark ? "Light" : "Dark"} Theme</span>
+                </span>
+              </Command.Item>
+              <Command.Item
+                onSelect={() => {
+                  setOpen(false);
+                  window.dispatchEvent(new Event("open-terminal"));
+                }}
+                className="flex cursor-pointer items-center justify-between rounded-[3px] px-2.5 py-2 font-mono text-xs text-muted aria-selected:bg-surface-subtle aria-selected:text-foreground"
+              >
+                <span className="flex items-center gap-2">
+                  <Terminal className="h-3.5 w-3.5" />
+                  <span>Open Interactive Terminal</span>
                 </span>
               </Command.Item>
               <Command.Item
