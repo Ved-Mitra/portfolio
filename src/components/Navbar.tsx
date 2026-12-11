@@ -2,51 +2,124 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import Spinner from "./Spinner";
+import { Command, Menu, X } from "lucide-react";
+import { useState } from "react";
+import ThemeToggle from "./ThemeToggle";
+import { Crosshair } from "./GridFrame";
+
+const NAV_LINKS = [
+  { href: "/projects", label: "projects" },
+  { href: "/blogs", label: "blogs" },
+  { href: "/resume", label: "resume" },
+];
+
+export function openCommandMenu() {
+  window.dispatchEvent(new Event("open-command-menu"));
+}
 
 export default function Navbar() {
-    const pathname = usePathname();
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-    const links = [
-        { href: "/projects", label: "projects" },
-        // { href: "/blogs", label: "blogs" },
-        { href: "/resume", label: "resume" },
-    ];
+  return (
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/85 backdrop-blur-md">
+      <div className="relative mx-auto flex h-14 max-w-5xl items-center justify-between border-x border-border px-5 sm:px-7">
+        <Crosshair className="absolute -bottom-[6.5px] -left-[6.5px]" />
+        <Crosshair className="absolute -bottom-[6.5px] -right-[6.5px]" />
 
-    return (
-        <nav className="sticky top-0 z-50 w-full bg-surface/90 backdrop-blur-md">
-            <div className="mx-auto flex h-15 max-w-5xl items-center justify-between px-6">
+        <Link
+          href="/"
+          onClick={() => setMobileOpen(false)}
+          className="group flex items-center gap-2.5 font-mono text-sm font-semibold tracking-tight text-foreground"
+        >
+          <span className="grid h-5 w-5 place-items-center rounded-[3px] border border-border bg-surface text-[10px] font-bold text-accent transition-colors group-hover:border-accent">
+            V
+          </span>
+          <span>ved-mitra</span>
+        </Link>
 
-                <Link
-                    href="/"
-                    className="font-mono text-[20px] font-extrabold tracking-wide flex flex-row items-center"
-                >
-                    <span className="flex text-primary mr-3 justify-center items-center">
-                        <Spinner />
-                    </span>
-                    <span className="text-white hover:text-green-500 transition-colors duration-300 cursor-pointer">Ved-Mitra</span>
-                </Link>
-
-                <div className="flex items-center gap-8">
-                    {links.map(({ href, label }) => {
-                        const isActive = pathname === href;
-                        return (
-                            <Link
-                                key={href}
-                                href={href}
-                                className={`px-2 py-2 rounded-lg text-[15px] font-medium tracking-wide transition-all duration-500 border
-                                    ${isActive
-                                        ? "bg-teal-500/10 border-teal-500/90 text-primary shadow-[0_0_15px_rgba(20,184,166,0.55)]"
-                                        : "border-transparent bg-transparent text-foreground/80 hover:text-green-300"
-                                    }`}
-                            >
-                                {label}
-                            </Link>
-                        );
-                    })}
-                </div>
-            </div>
-            <div className="h-0.25 w-full bg-accent"></div>
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+          {NAV_LINKS.map(({ href, label }) => {
+            const isActive = pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 font-mono text-xs transition-colors ${
+                  isActive
+                    ? "bg-surface-subtle text-foreground border border-border"
+                    : "text-muted border border-transparent hover:text-foreground"
+                }`}
+              >
+                {isActive && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                )}
+                <span>~/{label}</span>
+              </Link>
+            );
+          })}
         </nav>
-    );
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openCommandMenu}
+            aria-label="Open command menu"
+            className="hidden h-8 items-center gap-2 rounded-[3px] border border-border bg-surface px-2.5 font-mono text-[11px] text-muted transition-colors hover:border-foreground/30 hover:text-foreground sm:inline-flex cursor-pointer"
+          >
+            <Command className="h-3 w-3" />
+            <span>K</span>
+          </button>
+
+          <ThemeToggle />
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-surface text-muted transition-colors hover:text-foreground md:hidden cursor-pointer"
+          >
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
+      </div>
+
+      {mobileOpen && (
+        <div className="border-t border-border bg-background md:hidden">
+          <div className="mx-auto flex max-w-5xl flex-col divide-y divide-border border-x border-border">
+            {NAV_LINKS.map(({ href, label }) => {
+              const isActive = pathname === href || pathname.startsWith(`${href}/`);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex items-center justify-between px-5 py-3 font-mono text-xs ${
+                    isActive ? "bg-surface-subtle text-foreground" : "text-muted"
+                  }`}
+                >
+                  <span>~/{label}</span>
+                  {isActive && <span className="h-1.5 w-1.5 rounded-full bg-accent" />}
+                </Link>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                openCommandMenu();
+              }}
+              className="flex items-center justify-between px-5 py-3 text-left font-mono text-xs text-muted hover:text-foreground cursor-pointer"
+            >
+              <span>Command Palette</span>
+              <span className="rounded-[2px] border border-border px-1.5 py-0.5 text-[10px]">
+                ⌘K / /
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+    </header>
+  );
 }

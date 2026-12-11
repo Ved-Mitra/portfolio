@@ -1,28 +1,197 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  /* Dark Body, Darker Navbar Palette */
-  --background: #050c1bf8; /* Slate 900 for the body */
-  --surface: #020617; /* Slate 950 for the navbar (darker than body) */
-  --foreground: #f1f5f9; /* Light text for both */
-  --primary: #00e5ff; /* Cyan accent */
-  --accent: #a5b4fc;
-  --border: rgba(255, 255, 255, 0.05);
+  --background: #fafafa;
+  --surface: #ffffff;
+  --surface-subtle: #f4f4f5;
+  --foreground: #09090b;
+  --muted: #52525b;
+  --subtle: #71717a;
+  --border: #e4e4e7;
+  --accent: #0891b2;
+  --accent-soft: rgba(8, 145, 178, 0.08);
+}
+
+.dark {
+  --background: #09090b;
+  --surface: #0e0e11;
+  --surface-subtle: #141418;
+  --foreground: #fafafa;
+  --muted: #a1a1aa;
+  --subtle: #71717a;
+  --border: #27272a;
+  --accent: #06b6d4;
+  --accent-soft: rgba(6, 182, 212, 0.1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
   --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
   --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-sans);
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Subtle Swiss architectural dot matrix for hero / header bands */
+.bg-swiss-dots {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Tabular numbers utility for Swiss indices, dates, and metrics */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* MDX Prose & Shiki Dual Theme Styling */
+.prose-swiss {
+  max-width: 66ch;
+  color: var(--muted);
+  font-size: 0.975rem;
+  line-height: 1.75;
+}
+
+.prose-swiss h2 {
+  color: var(--foreground);
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  margin-top: 2.5rem;
+  margin-bottom: 0.85rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.prose-swiss h3 {
+  color: var(--foreground);
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: -0.015em;
+  margin-top: 1.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.prose-swiss p {
+  margin-bottom: 1.15rem;
+}
+
+.prose-swiss strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.prose-swiss a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-swiss ul,
+.prose-swiss ol {
+  margin-bottom: 1.25rem;
+  padding-left: 1.35rem;
+}
+
+.prose-swiss ul {
+  list-style-type: disc;
+}
+
+.prose-swiss ol {
+  list-style-type: decimal;
+}
+
+.prose-swiss li {
+  margin-bottom: 0.4rem;
+}
+
+.prose-swiss blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 1rem;
+  margin: 1.5rem 0;
+  color: var(--foreground);
+  font-style: normal;
+}
+
+.prose-swiss :not(pre) > code {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.85em;
+  background-color: var(--surface-subtle);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.12rem 0.35rem;
+}
+
+.prose-swiss pre {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.835rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin: 1.5rem 0;
+  background-color: var(--surface) !important;
+}
+
+.prose-swiss pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Dual-theme Shiki variables emitted by rehype-pretty-code */
+.prose-swiss code[data-theme*=" "] span {
+  color: var(--shiki-light);
+}
+
+.dark .prose-swiss code[data-theme*=" "] span {
+  color: var(--shiki-dark);
+}
+
+.prose-swiss [data-highlighted-line] {
+  background-color: var(--accent-soft);
+  border-left: 2px solid var(--accent);
+  margin: 0 -1.15rem;
+  padding: 0 calc(1.15rem - 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
