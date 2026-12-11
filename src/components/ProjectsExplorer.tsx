@@ -81,10 +81,7 @@ export default function ProjectsExplorer() {
         <>
           {flagship.length > 0 && (
             <SectionBand withCrosshairs={archive.length > 0}>
-              <SectionHeader
-                index="01"
-                title={`Flagship Builds (${String(flagship.length).padStart(2, "0")})`}
-              />
+              <SectionHeader index="01" title="Flagship Builds" />
               <div className="grid grid-cols-1 gap-px bg-border md:grid-cols-2">
                 {flagship.map((project: Project, idx: number) => (
                   <ProjectTile key={project.slug} project={project} index={idx} />
@@ -97,7 +94,7 @@ export default function ProjectsExplorer() {
             <SectionBand withCrosshairs={false}>
               <SectionHeader
                 index={flagship.length > 0 ? "02" : "01"}
-                title={`Earlier Builds & Experiments (${String(archive.length).padStart(2, "0")})`}
+                title="Earlier Builds & Experiments"
               />
               <div className="divide-y divide-border bg-surface">
                 {archive.map((project) => (

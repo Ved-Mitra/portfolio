@@ -47,7 +47,8 @@ export default function CommandMenu({
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const router = useRouter();
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const isDark = (resolvedTheme ?? theme ?? "dark") === "dark";
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -213,18 +214,18 @@ export default function CommandMenu({
             >
               <Command.Item
                 onSelect={() => {
-                  setTheme(resolvedTheme === "dark" ? "light" : "dark");
+                  setTheme(isDark ? "light" : "dark");
                   setOpen(false);
                 }}
                 className="flex cursor-pointer items-center justify-between rounded-[3px] px-2.5 py-2 font-mono text-xs text-muted aria-selected:bg-surface-subtle aria-selected:text-foreground"
               >
                 <span className="flex items-center gap-2">
-                  {resolvedTheme === "dark" ? (
+                  {isDark ? (
                     <Sun className="h-3.5 w-3.5" />
                   ) : (
                     <Moon className="h-3.5 w-3.5" />
                   )}
-                  <span>Toggle {resolvedTheme === "dark" ? "Light" : "Dark"} Theme</span>
+                  <span>Toggle {isDark ? "Light" : "Dark"} Theme</span>
                 </span>
               </Command.Item>
               <Command.Item

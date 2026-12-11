@@ -7,14 +7,15 @@ import { useSyncExternalStore } from "react";
 const emptySubscribe = () => () => {};
 
 export default function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
     () => false
   );
 
-  const isDark = resolvedTheme === "dark";
+  const activeTheme = resolvedTheme ?? theme ?? "dark";
+  const isDark = activeTheme === "dark";
 
   return (
     <button
