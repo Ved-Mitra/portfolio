@@ -1,0 +1,42 @@
+---
+title: "Implementing Copy-on-Write fork() and Priority Aging in xv6"
+date: "2026-04-20"
+summary: "How MiniOS replaces eager page duplication during fork() with reference-counted page faults, plus aging-based priority scheduling."
+tags: ["Systems", "OS", "C", "xv6"]
+published: true
+relatedProjectSlug: "minios"
+---
+
+Standard `fork()` in MIT xv6 duplicates every physical page of the parent process immediately. When a child process calls `exec()` right after `fork()`, all that eager copying is wasted work.
+
+In **MiniOS**, we replaced eager copying with **Copy-on-Write (COW)** page sharing and added a preemptive **dynamic priority scheduler** with aging.
+
+## 1. Copy-on-Write Page Sharing
+
+Instead of allocating new physical frames inside `uvmcopy()`, both parent and child page tables point to the same physical pages, marked read-only (`PTE_W` cleared) with a custom COW flag (`PTE_COW`) set in the reserved PTE bits:
+
+```c
+// Mark shared writable pages read-only + PTE_COW in both parent and child
+if (*pte & PTE_W) {
+  *pte = (*pte & ~PTE_W) | PTE_COW;
+}
+uint64 pa = PTE2PA(*pte);
+kref_inc(pa);
+```
+
+When either process attempts a write, the RISC-V / x86 trap handler catches the page fault:
+
+1. Check if the faulting virtual address is valid and marked `PTE_COW`.
+2. If the physical page's reference count is `1`, simply restore `PTE_W` and clear `PTE_COW` in place.
+3. Otherwise, allocate a fresh 4KB frame with `kalloc()`, copy the contents via `memmove()`, decrement the old frame's reference count, and update the PTE with `PTE_W`.
+
+## 2. Dynamic Priority Scheduling with Aging
+
+To prevent CPU-bound tasks from starving interactive or I/O-bound processes, the scheduler adjusts priorities dynamically across timer ticks:
+
+- **CPU penalty:** Processes consuming their quantum have their priority lowered.
+- **Aging increment:** Runnable processes waiting in the queue gain priority over time so no task waits indefinitely.
+
+## 3. Idle-State Reclamation & Compaction
+
+Alongside process management, MiniOS includes an idle-state garbage collector and dynamic memory compaction subsystem for its file block allocator—reclaiming unused blocks during idle cycles and eliminating external fragmentation when contiguous allocations are requested.

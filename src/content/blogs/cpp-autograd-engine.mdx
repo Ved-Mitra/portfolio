@@ -1,0 +1,53 @@
+---
+title: "Building a Reverse-Mode Autograd Engine in Modern C++"
+date: "2026-06-12"
+summary: "Designing a dynamic computation graph, topological backward pass, and CNN layers from scratch using C++ smart pointers."
+tags: ["C++", "Systems", "Deep Learning"]
+published: true
+relatedProjectSlug: "cpp-autograd-cnn"
+---
+
+Understanding automatic differentiation at the implementation level changes how you think about tensor libraries. Rather than hardcoding derivatives per neural network layer, our **CNN from Scratch** project builds a PyTorch-style **reverse-mode autograd engine** in C++.
+
+## Dynamic Computation Graph
+
+Each `Tensor` wraps shared state via `std::shared_ptr` containing its raw data buffer, gradient buffer, parent nodes, and a closure/backward hook recorded during the forward pass:
+
+```cpp
+struct TensorNode {
+  std::vector<float> data;
+  std::vector<float> grad;
+  std::vector<std::shared_ptr<TensorNode>> prev;
+  std::function<void()> backward;
+  bool requires_grad = false;
+};
+```
+
+Whenever an operation (`add`, `matmul`, `conv2d`, `relu`) executes, it creates a new output node linked to its inputs (`prev`) and attaches a small lambda capturing how local gradients flow back into those inputs.
+
+## Topological Backward Pass
+
+Calling `loss->backward()` traverses the DAG in reverse topological order:
+
+1. Seed the root loss gradient with `1.0f`.
+2. Build a topological ordering of reachable nodes via DFS.
+3. Iterate in reverse order and invoke each node's `backward()` closure, accumulating gradients via the Chain Rule.
+
+```cpp
+void backward(const std::shared_ptr<TensorNode>& root) {
+  std::vector<std::shared_ptr<TensorNode>> topo;
+  std::unordered_set<TensorNode*> visited;
+  build_topo(root, visited, topo);
+
+  std::fill(root->grad.begin(), root->grad.end(), 1.0f);
+  for (auto it = topo.rbegin(); it != topo.rend(); ++it) {
+    if ((*it)->backward) {
+      (*it)->backward();
+    }
+  }
+}
+```
+
+## Layer Composition
+
+Because differentiation lives inside primitive tensor operations, higher-level layers—**Dense**, **Conv2D**, **MaxPool2D**, **ReLU**, and **Softmax**—compose cleanly without writing bespoke backward formulas for every architecture change.
