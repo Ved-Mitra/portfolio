@@ -22,7 +22,7 @@ export default function Footer() {
 
   return (
     <footer className="mt-auto w-full border-t border-border bg-background">
-      <div className="relative mx-auto max-w-5xl border-x border-border">
+      <div className="relative mx-auto max-w-4xl border-x border-border">
         <Crosshair className="absolute -top-[6.5px] -left-[6.5px]" />
         <Crosshair className="absolute -top-[6.5px] -right-[6.5px]" />
 

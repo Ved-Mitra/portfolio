@@ -4,6 +4,8 @@ import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SideNav from "@/components/SideNav";
+import CursorGlow from "@/components/CursorGlow";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import CommandMenu from "@/components/CommandMenu";
 import TerminalModal from "@/components/TerminalModal";
@@ -81,10 +83,12 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-accent/20 selection:text-foreground">
         <ThemeProvider>
+          <CursorGlow />
           <Navbar />
-          <main className="mx-auto w-full max-w-5xl flex-1 border-x border-border">
-            {children}
-          </main>
+          <div className="relative mx-auto flex w-full max-w-4xl flex-1 border-x border-border">
+            <SideNav />
+            <main className="w-full min-w-0">{children}</main>
+          </div>
           <Footer />
           <CommandMenu projects={commandProjects} posts={commandPosts} />
           <TerminalModal

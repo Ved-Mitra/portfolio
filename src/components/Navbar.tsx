@@ -7,7 +7,7 @@ import { useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 import { Crosshair } from "./GridFrame";
 
-const NAV_LINKS = [
+const MOBILE_LINKS = [
   { href: "/projects", label: "projects" },
   { href: "/blogs", label: "blogs" },
   { href: "/resume", label: "resume" },
@@ -27,7 +27,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/85 backdrop-blur-md">
-      <div className="relative mx-auto flex h-14 max-w-5xl items-center justify-between border-x border-border px-5 sm:px-7">
+      <div className="relative mx-auto flex h-14 max-w-4xl items-center justify-between border-x border-border px-5 sm:px-7">
         <Crosshair className="absolute -bottom-[6.5px] -left-[6.5px]" />
         <Crosshair className="absolute -bottom-[6.5px] -right-[6.5px]" />
 
@@ -41,28 +41,6 @@ export default function Navbar() {
           </span>
           <span>ved-mitra</span>
         </Link>
-
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
-          {NAV_LINKS.map(({ href, label }) => {
-            const isActive = pathname === href || pathname.startsWith(`${href}/`);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`inline-flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 font-mono text-xs transition-colors ${
-                  isActive
-                    ? "bg-surface-subtle text-foreground border border-border"
-                    : "text-muted border border-transparent hover:text-foreground"
-                }`}
-              >
-                {isActive && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                )}
-                <span>~/{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
 
         <div className="flex items-center gap-2">
           <button
@@ -92,7 +70,7 @@ export default function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-surface text-muted transition-colors hover:text-foreground md:hidden cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-surface text-muted transition-colors hover:text-foreground min-[1140px]:hidden cursor-pointer"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -100,9 +78,9 @@ export default function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-border bg-background md:hidden">
-          <div className="mx-auto flex max-w-5xl flex-col divide-y divide-border border-x border-border">
-            {NAV_LINKS.map(({ href, label }) => {
+        <div className="border-t border-border bg-background min-[1140px]:hidden">
+          <div className="mx-auto flex max-w-4xl flex-col divide-y divide-border border-x border-border">
+            {MOBILE_LINKS.map(({ href, label }) => {
               const isActive = pathname === href || pathname.startsWith(`${href}/`);
               return (
                 <Link
@@ -113,7 +91,7 @@ export default function Navbar() {
                     isActive ? "bg-surface-subtle text-foreground" : "text-muted"
                   }`}
                 >
-                  <span>~/{label}</span>
+                  <span>/{label}</span>
                   {isActive && <span className="h-1.5 w-1.5 rounded-full bg-accent" />}
                 </Link>
               );
