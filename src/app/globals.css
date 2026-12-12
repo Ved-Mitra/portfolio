@@ -74,17 +74,17 @@ p {
 /* Full-page subtle cursor-tracking surface tint */
 .cursor-surface-glow {
   background: radial-gradient(
-    460px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
-    rgba(9, 9, 11, 0.055),
-    transparent 70%
+    50px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
+    rgba(9, 9, 11, 0.06),
+    transparent 100%
   );
 }
 
 html.dark .cursor-surface-glow {
   background: radial-gradient(
-    460px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
-    rgba(255, 255, 255, 0.055),
-    transparent 70%
+    50px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
+    rgba(255, 255, 255, 0.06),
+    transparent 100%
   );
 }
 
