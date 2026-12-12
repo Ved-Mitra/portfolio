@@ -4,16 +4,23 @@ import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import { FaLinkedin } from "react-icons/fa";
 import { SiGithub } from "react-icons/si";
 import { SectionBand, SectionHeader } from "@/components/GridFrame";
+import ActivitySection from "@/components/ActivitySection";
 import LiveClock from "@/components/LiveClock";
 import ProjectTile from "@/components/ProjectTile";
+import TitleTransition from "@/components/TitleTransition";
 import { getFeaturedProjects } from "@/data/projects";
 import { getTechStack } from "@/helpers/techSkills";
+import { fetchGitHubActivity, fetchLeetCodeActivity } from "@/lib/activity";
 import { getAllPosts } from "@/lib/blogs";
 
-export default function Home() {
+export default async function Home() {
   const featuredProjects = getFeaturedProjects();
   const techStack = getTechStack();
   const recentPosts = getAllPosts().slice(0, 3);
+  const [githubActivity, leetcodeActivity] = await Promise.all([
+    fetchGitHubActivity("Ved-Mitra"),
+    fetchLeetCodeActivity("Ved_Mitra_Verma"),
+  ]);
 
   return (
     <div className="flex flex-col">
@@ -196,10 +203,16 @@ export default function Home() {
         </div>
       </SectionBand>
 
-      {/* 04 // RECENT WRITING */}
+      {/* 04 // ACTIVITY */}
+      <SectionBand>
+        <SectionHeader index="04" title="Activity" />
+        <ActivitySection github={githubActivity} leetcode={leetcodeActivity} />
+      </SectionBand>
+
+      {/* 05 // RECENT WRITING */}
       <SectionBand withCrosshairs={false}>
         <SectionHeader
-          index="04"
+          index="05"
           title="Recent Writing"
           href="/blogs"
           linkLabel="All posts"
@@ -219,9 +232,11 @@ export default function Home() {
                   >
                     {post.date}
                   </time>
-                  <span className="text-sm font-medium text-foreground transition-colors group-hover:text-accent sm:text-base">
-                    {post.title}
-                  </span>
+                  <TitleTransition name={`blog-title-${post.slug}`}>
+                    <span className="inline-block text-sm font-medium text-foreground transition-colors group-hover:text-accent sm:text-base">
+                      {post.title}
+                    </span>
+                  </TitleTransition>
                 </div>
                 <div className="flex items-center gap-3 font-mono text-[11px] text-subtle">
                   <span>{post.readingTime}</span>
