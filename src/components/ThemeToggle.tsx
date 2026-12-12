@@ -30,9 +30,16 @@ export default function ThemeToggle() {
   return (
     <button
       type="button"
+      data-theme-toggle
       disabled={isSweeping}
       aria-busy={isSweeping}
-      onClick={() => switchThemeWithSweep(isDark ? "light" : "dark", setTheme)}
+      onClick={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        void switchThemeWithSweep(isDark ? "light" : "dark", setTheme, {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        });
+      }}
       aria-label={mounted ? `Switch to ${isDark ? "light" : "dark"} mode` : "Toggle color theme"}
       title={
         isSweeping
