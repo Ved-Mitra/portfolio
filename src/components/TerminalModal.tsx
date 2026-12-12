@@ -59,15 +59,10 @@ function buildInitialGreeting(): TerminalEntry {
   return {
     id: 0,
     output: (
-      <div className="space-y-1 text-muted">
-        <div className="text-foreground">
-          ved@portfolio — interactive Swiss shell
-        </div>
-        <div>
-          Type <span className="text-accent">help</span> to list available
-          commands, or use <span className="text-foreground">↑ / ↓</span> for
-          command history.
-        </div>
+      <div className="text-muted">
+        Type <span className="text-accent">help</span> to list available
+        commands, or use <span className="text-foreground">↑ / ↓</span> for
+        command history.
       </div>
     ),
   };
@@ -630,56 +625,63 @@ export default function TerminalModal({
           </div>
         </div>
 
-        {/* Output Buffer */}
+        {/* Scrollable Terminal Buffer with Inline Prompt */}
         <div
           ref={scrollRef}
           onClick={() => {
             const selection = window.getSelection()?.toString();
             if (!selection) inputRef.current?.focus();
           }}
-          className="flex-1 space-y-4 overflow-y-auto p-4 font-mono text-xs leading-relaxed sm:p-5"
+          className="flex-1 cursor-text space-y-3 overflow-y-auto p-4 font-mono text-xs leading-relaxed sm:p-5"
         >
           {entries.map((entry) => (
             <div key={entry.id} className="space-y-1.5">
               {entry.command !== undefined && (
                 <div className="flex items-center gap-2 text-foreground">
-                  <span className="text-accent select-none">$</span>
+                  <span className="shrink-0 text-accent select-none">
+                    ved@portfolio:~$
+                  </span>
                   <span>{entry.command}</span>
                 </div>
               )}
-              {entry.output && <div className="pl-4">{entry.output}</div>}
+              {entry.output && <div>{entry.output}</div>}
             </div>
           ))}
-        </div>
 
-        {/* Prompt Input */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (loadingResume) return;
-            const current = input;
-            setInput("");
-            void runCommand(current);
-          }}
-          className="flex items-center gap-2 border-t border-border bg-background px-4 py-3 font-mono text-xs sm:px-5"
-        >
-          <span className="text-accent select-none">ved@portfolio:~$</span>
-          <input
-            ref={inputRef}
-            type="text"
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              if (historyIndex !== -1) setHistoryIndex(-1);
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (loadingResume) return;
+              const current = input;
+              setInput("");
+              void runCommand(current);
             }}
-            onKeyDown={handleKeyDown}
-            placeholder="type a command (help, projects, blogs, resume, skills, contact)..."
-            aria-label="Terminal command input"
-            autoComplete="off"
-            spellCheck={false}
-            className="w-full bg-transparent text-foreground placeholder:text-subtle focus:outline-none"
-          />
-        </form>
+            className="flex items-center gap-2"
+          >
+            <span className="shrink-0 text-accent select-none">
+              ved@portfolio:~$
+            </span>
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value);
+                if (historyIndex !== -1) setHistoryIndex(-1);
+              }}
+              onKeyDown={handleKeyDown}
+              placeholder={
+                entries.length <= 1 && cmdHistory.length === 0
+                  ? "type a command (help, projects, blogs, resume, skills, contact)..."
+                  : ""
+              }
+              aria-label="Terminal command input"
+              autoComplete="off"
+              spellCheck={false}
+              className="w-full bg-transparent text-foreground placeholder:text-subtle focus:outline-none"
+            />
+          </form>
+        </div>
       </div>
     </div>
   );
