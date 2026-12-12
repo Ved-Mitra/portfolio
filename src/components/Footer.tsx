@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
-import { Crosshair } from "./GridFrame";
+import { Crosshair, SWISS_FRAME_ROW } from "./GridFrame";
 
 const EMAIL = "vermavedmitra@gmail.com";
 
@@ -21,10 +21,12 @@ export default function Footer() {
   }
 
   return (
-    <footer className="mt-auto w-full border-t border-border bg-background">
-      <div className="relative mx-auto max-w-4xl border-x border-border">
-        <Crosshair className="absolute -top-[6.5px] -left-[6.5px]" />
-        <Crosshair className="absolute -top-[6.5px] -right-[6.5px]" />
+    <footer className="relative z-10 mt-auto w-full border-t border-border bg-background">
+      <div className={SWISS_FRAME_ROW}>
+        <div className="hidden md:block" aria-hidden="true" />
+        <div className="relative border-x border-border">
+          <Crosshair className="absolute -top-[6.5px] -left-[6.5px]" />
+          <Crosshair className="absolute -top-[6.5px] -right-[6.5px]" />
 
         <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           <div className="flex flex-col justify-between gap-3 px-5 py-5 sm:px-7">
@@ -100,6 +102,8 @@ export default function Footer() {
             </button>
           </div>
         </div>
+        </div>
+        <div className="hidden min-[1140px]:block" aria-hidden="true" />
       </div>
     </footer>
   );

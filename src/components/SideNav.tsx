@@ -16,9 +16,9 @@ export default function SideNav() {
   return (
     <aside
       aria-label="Document navigation"
-      className="pointer-events-none absolute top-0 right-full hidden h-full pr-[10px] min-[1140px]:block"
+      className="relative z-10 hidden pr-[10px] md:block"
     >
-      <nav className="pointer-events-auto sticky top-20 flex w-28 flex-col gap-1 py-4">
+      <nav className="sticky top-20 flex flex-col gap-1 py-4">
         <div className="mb-1.5 px-2.5 font-mono text-[10px] uppercase tracking-widest text-subtle">
           Outline
         </div>
@@ -49,7 +49,7 @@ export default function SideNav() {
                   aria-hidden="true"
                 />
               )}
-              <span className="relative z-10">/{label}</span>
+              <span className="relative z-10">{label}</span>
             </Link>
           );
         })}

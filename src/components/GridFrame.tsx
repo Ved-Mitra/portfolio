@@ -2,6 +2,9 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 
+export const SWISS_FRAME_ROW =
+  "mx-auto w-full max-w-[1034px] px-3 sm:px-4 md:grid md:grid-cols-[106px_minmax(0,1fr)] min-[1140px]:max-w-[1140px] min-[1140px]:grid-cols-[106px_minmax(0,896px)_106px]";
+
 export function Crosshair({ className = "" }: { className?: string }) {
   return (
     <svg

@@ -48,7 +48,7 @@ export default async function BlogPostPage({
     <article className="flex flex-col">
       <div
         aria-hidden="true"
-        className="reading-progress-bar fixed top-14 right-0 left-0 z-40 h-[2px] bg-accent"
+        className="reading-progress-bar fixed top-0 right-0 left-0 z-50 h-[2px] bg-accent"
       />
 
       <SectionBand className="bg-swiss-dots">

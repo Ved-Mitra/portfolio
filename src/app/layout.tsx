@@ -6,6 +6,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SideNav from "@/components/SideNav";
 import CursorGlow from "@/components/CursorGlow";
+import OuterGridTrail from "@/components/OuterGridTrail";
+import { SWISS_FRAME_ROW } from "@/components/GridFrame";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import CommandMenu from "@/components/CommandMenu";
 import TerminalModal from "@/components/TerminalModal";
@@ -83,11 +85,18 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-accent/20 selection:text-foreground">
         <ThemeProvider>
+          <OuterGridTrail />
           <CursorGlow />
           <Navbar />
-          <div className="relative mx-auto flex w-full max-w-4xl flex-1 border-x border-border">
+          <div className={`${SWISS_FRAME_ROW} flex-1`}>
             <SideNav />
-            <main className="w-full min-w-0">{children}</main>
+            <main
+              data-main-grid
+              className="relative z-10 w-full min-w-0 border-x border-border bg-background"
+            >
+              {children}
+            </main>
+            <div className="hidden min-[1140px]:block" aria-hidden="true" />
           </div>
           <Footer />
           <CommandMenu projects={commandProjects} posts={commandPosts} />
