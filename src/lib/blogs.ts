@@ -15,8 +15,65 @@ export interface BlogPostMeta {
   relatedProjectSlug?: string;
 }
 
+export interface BlogHeading {
+  id: string;
+  text: string;
+  level: 2 | 3;
+}
+
 export interface BlogPost extends BlogPostMeta {
   content: string;
+  headings: BlogHeading[];
+}
+
+export function createSlugger() {
+  const counts = new Map<string, number>();
+  return (text: string): string => {
+    const base = text
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, "")
+      .replace(/\s+/g, "-");
+    const safeBase = base || "section";
+    const count = counts.get(safeBase) ?? 0;
+    counts.set(safeBase, count + 1);
+    return count === 0 ? safeBase : `${safeBase}-${count}`;
+  };
+}
+
+function cleanHeadingMarkdown(raw: string): string {
+  return raw
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[`*_~]/g, "")
+    .trim();
+}
+
+export function extractHeadings(markdown: string): BlogHeading[] {
+  const slugify = createSlugger();
+  const headings: BlogHeading[] = [];
+  let inFence = false;
+
+  for (const line of markdown.split("\n")) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+
+    const match = /^(#{2,3})\s+(.+)$/.exec(trimmed);
+    if (!match) continue;
+    const level = match[1].length as 2 | 3;
+    const text = cleanHeadingMarkdown(match[2]);
+    if (!text) continue;
+    headings.push({
+      id: slugify(text),
+      text,
+      level,
+    });
+  }
+
+  return headings;
 }
 
 function estimateReadingTime(text: string): string {
@@ -82,5 +139,6 @@ export function getPostBySlug(slug: string): BlogPost | null {
     published: true,
     relatedProjectSlug: data.relatedProjectSlug ? String(data.relatedProjectSlug) : undefined,
     content,
+    headings: extractHeadings(content),
   };
 }

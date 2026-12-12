@@ -1,9 +1,11 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SectionBand } from "@/components/GridFrame";
+import TitleTransition from "@/components/TitleTransition";
 import type { BlogPostMeta } from "@/lib/blogs";
 
 export default function BlogExplorer({ posts }: { posts: BlogPostMeta[] }) {
@@ -34,13 +36,21 @@ export default function BlogExplorer({ posts }: { posts: BlogPostMeta[] }) {
                   key={tag}
                   type="button"
                   onClick={() => setSelectedTag(tag)}
-                  className={`rounded-[3px] border px-2.5 py-1 font-mono text-xs transition-colors cursor-pointer ${
+                  className={`relative rounded-[3px] border px-2.5 py-1 font-mono text-xs transition-colors cursor-pointer ${
                     active
-                      ? "border-accent bg-accent-soft text-foreground"
+                      ? "border-transparent text-foreground"
                       : "border-border bg-background text-muted hover:border-foreground/30 hover:text-foreground"
                   }`}
                 >
-                  {tag}
+                  {active && (
+                    <motion.span
+                      layoutId="blog-tag-pill"
+                      transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                      className="absolute inset-0 rounded-[3px] border border-accent bg-accent-soft"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{tag}</span>
                 </button>
               );
             })}
@@ -71,7 +81,9 @@ export default function BlogExplorer({ posts }: { posts: BlogPostMeta[] }) {
                   </div>
 
                   <h2 className="text-lg font-semibold tracking-tight text-foreground transition-colors group-hover:text-accent sm:text-xl">
-                    {post.title}
+                    <TitleTransition name={`blog-title-${post.slug}`}>
+                      <span className="inline-block">{post.title}</span>
+                    </TitleTransition>
                   </h2>
 
                   {post.summary && (

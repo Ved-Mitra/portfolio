@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, BookOpen } from "lucide-react";
 import { SectionBand, SectionHeader } from "@/components/GridFrame";
+import TitleTransition from "@/components/TitleTransition";
 import { ProjectData, getProjectBySlug } from "@/data/projects";
 import { getPostBySlug } from "@/lib/blogs";
 
@@ -60,7 +61,9 @@ export default async function ProjectDetailPage({
           </div>
 
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            {project.title}
+            <TitleTransition name={`project-title-${project.slug}`}>
+              <span className="inline-block">{project.title}</span>
+            </TitleTransition>
           </h1>
 
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">

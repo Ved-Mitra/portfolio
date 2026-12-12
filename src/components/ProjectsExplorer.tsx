@@ -1,10 +1,12 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SectionBand, SectionHeader } from "@/components/GridFrame";
 import ProjectTile from "@/components/ProjectTile";
+import TitleTransition from "@/components/TitleTransition";
 import { ProjectData, type Project } from "@/data/projects";
 
 const CATEGORIES = ["All", "Systems", "Full-Stack", "Mobile", "Machine Learning", "Algorithms"];
@@ -45,13 +47,21 @@ export default function ProjectsExplorer() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedCategory(category)}
-                  className={`rounded-[3px] border px-2.5 py-1 font-mono text-xs transition-colors cursor-pointer ${
+                  className={`relative rounded-[3px] border px-2.5 py-1 font-mono text-xs transition-colors cursor-pointer ${
                     active
-                      ? "border-accent bg-accent-soft text-foreground"
+                      ? "border-transparent text-foreground"
                       : "border-border bg-background text-muted hover:border-foreground/30 hover:text-foreground"
                   }`}
                 >
-                  {category}
+                  {active && (
+                    <motion.span
+                      layoutId="projects-category-pill"
+                      transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                      className="absolute inset-0 rounded-[3px] border border-accent bg-accent-soft"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{category}</span>
                 </button>
               );
             })}
@@ -107,7 +117,9 @@ export default function ProjectsExplorer() {
                         href={`/projects/${project.slug}`}
                         className="text-sm font-medium text-foreground transition-colors group-hover:text-accent"
                       >
-                        {project.title}
+                        <TitleTransition name={`project-title-${project.slug}`}>
+                          <span className="inline-block">{project.title}</span>
+                        </TitleTransition>
                       </Link>
                       <div className="font-mono text-[10px] uppercase tracking-wider text-subtle">
                         {project.category}

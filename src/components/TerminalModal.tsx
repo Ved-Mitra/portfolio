@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -590,20 +591,28 @@ export default function TerminalModal({
     }
   }
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-xs"
-      onClick={() => setOpen(false)}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Interactive portfolio terminal"
-    >
-      <div
-        className="flex h-[520px] max-h-[82vh] w-full max-w-3xl flex-col overflow-hidden rounded-[4px] border border-border bg-surface shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.14 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-xs"
+          onClick={() => setOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Interactive portfolio terminal"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98, y: 6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.98, y: 4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="flex h-[520px] max-h-[82vh] w-full max-w-3xl flex-col overflow-hidden rounded-[4px] border border-border bg-surface shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Swiss Terminal Header Bar */}
         <div className="flex items-center justify-between border-b border-border bg-surface-subtle px-4 py-2.5">
           <div className="flex items-center gap-2 font-mono text-xs text-foreground">
@@ -682,7 +691,9 @@ export default function TerminalModal({
             />
           </form>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

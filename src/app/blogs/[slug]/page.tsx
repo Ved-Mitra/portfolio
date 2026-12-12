@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, FolderGit2 } from "lucide-react";
 import { SectionBand, SectionHeader } from "@/components/GridFrame";
 import MdxRenderer from "@/components/MdxRenderer";
+import TableOfContents from "@/components/TableOfContents";
+import TitleTransition from "@/components/TitleTransition";
 import { getProjectBySlug } from "@/data/projects";
 import { getAllPosts, getPostBySlug } from "@/lib/blogs";
 
@@ -44,6 +46,11 @@ export default async function BlogPostPage({
 
   return (
     <article className="flex flex-col">
+      <div
+        aria-hidden="true"
+        className="reading-progress-bar fixed top-14 right-0 left-0 z-40 h-[2px] bg-accent"
+      />
+
       <SectionBand className="bg-swiss-dots">
         <div className="bg-background/90 px-5 py-8 sm:px-7 sm:py-10">
           <Link
@@ -63,7 +70,9 @@ export default async function BlogPostPage({
           </div>
 
           <h1 className="mt-3 max-w-3xl text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            {post.title}
+            <TitleTransition name={`blog-title-${post.slug}`}>
+              <span className="inline-block">{post.title}</span>
+            </TitleTransition>
           </h1>
 
           {post.summary && (
@@ -88,8 +97,22 @@ export default async function BlogPostPage({
       </SectionBand>
 
       <SectionBand withCrosshairs={Boolean(relatedProject)}>
-        <div className="bg-surface px-5 py-8 sm:px-8 sm:py-10">
-          <MdxRenderer source={post.content} />
+        <div
+          className={
+            post.headings.length > 0
+              ? "grid grid-cols-1 divide-y divide-border bg-surface lg:grid-cols-[minmax(0,1fr)_220px] lg:divide-x lg:divide-y-0"
+              : "bg-surface"
+          }
+        >
+          <div className="px-5 py-8 sm:px-8 sm:py-10">
+            <MdxRenderer source={post.content} />
+          </div>
+
+          {post.headings.length > 0 && (
+            <aside className="bg-background/40 px-5 py-6 sm:px-6 lg:py-10">
+              <TableOfContents headings={post.headings} />
+            </aside>
+          )}
         </div>
       </SectionBand>
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import TitleTransition from "@/components/TitleTransition";
 import type { Project, ProjectStatus } from "@/data/projects";
 
 function StatusBadge({ status }: { status: ProjectStatus }) {
@@ -46,7 +47,9 @@ export default function ProjectTile({
               href={`/projects/${project.slug}`}
               className="transition-colors hover:text-accent"
             >
-              {project.title}
+              <TitleTransition name={`project-title-${project.slug}`}>
+                <span className="inline-block">{project.title}</span>
+              </TitleTransition>
             </Link>
           </h3>
           <p className="text-sm leading-relaxed text-muted">{project.tagline}</p>

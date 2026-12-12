@@ -1,6 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
+import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
@@ -92,20 +93,28 @@ export default function CommandMenu({
     }
   }
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[14vh] backdrop-blur-xs"
-      onClick={() => setOpen(false)}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Command menu"
-    >
-      <div
-        className="w-full max-w-lg overflow-hidden rounded-[4px] border border-border bg-surface shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.14 }}
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[14vh] backdrop-blur-xs"
+          onClick={() => setOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Command menu"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98, y: 6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.98, y: 4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-lg overflow-hidden rounded-[4px] border border-border bg-surface shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
         <Command className="w-full" label="Global Command Menu">
           <div className="flex items-center gap-2 border-b border-border px-3.5">
             <Search className="h-4 w-4 shrink-0 text-subtle" />
@@ -266,7 +275,9 @@ export default function CommandMenu({
             </Command.Group>
           </Command.List>
         </Command>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
