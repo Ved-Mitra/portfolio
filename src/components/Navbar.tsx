@@ -3,7 +3,6 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Command, Terminal } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { Crosshair, SWISS_FRAME_ROW } from "./GridFrame";
 
@@ -12,14 +11,6 @@ const MOBILE_LINKS = [
   { href: "/blogs", label: "blogs" },
   { href: "/resume", label: "resume" },
 ];
-
-export function openCommandMenu() {
-  window.dispatchEvent(new Event("open-command-menu"));
-}
-
-export function openTerminal() {
-  window.dispatchEvent(new Event("open-terminal"));
-}
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -44,26 +35,6 @@ export default function Navbar() {
           </Link>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={openTerminal}
-              aria-label="Open interactive terminal"
-              title="Open terminal (Ctrl+`)"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] border border-border bg-surface text-muted transition-colors hover:border-foreground/30 hover:text-foreground cursor-pointer"
-            >
-              <Terminal className="h-3.5 w-3.5" strokeWidth={1.75} />
-            </button>
-
-            <button
-              type="button"
-              onClick={openCommandMenu}
-              aria-label="Open command menu"
-              className="inline-flex h-8 items-center gap-2 rounded-[3px] border border-border bg-surface px-2.5 font-mono text-[11px] text-muted transition-colors hover:border-foreground/30 hover:text-foreground cursor-pointer"
-            >
-              <Command className="h-3 w-3" />
-              <span className="hidden sm:inline">K</span>
-            </button>
-
             <ThemeToggle />
           </div>
         </div>
