@@ -96,6 +96,7 @@ export default function TerminalModal({
 
   useEffect(() => {
     const onOpenTerminal = () => setOpen(true);
+    const onOpenCommandMenu = () => setOpen(false);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "`" && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
@@ -107,9 +108,11 @@ export default function TerminalModal({
     };
 
     window.addEventListener("open-terminal", onOpenTerminal);
+    window.addEventListener("open-command-menu", onOpenCommandMenu);
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("open-terminal", onOpenTerminal);
+      window.removeEventListener("open-command-menu", onOpenCommandMenu);
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
@@ -594,105 +597,124 @@ export default function TerminalModal({
   return (
     <AnimatePresence>
       {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-xs"
-          onClick={() => setOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Interactive portfolio terminal"
-        >
+        <>
           <motion.div
-            initial={{ opacity: 0, scale: 0.98, y: 6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: 4 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="flex h-[520px] max-h-[82vh] w-full max-w-3xl flex-col overflow-hidden rounded-[4px] border border-border bg-surface shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-        {/* Swiss Terminal Header Bar */}
-        <div className="flex items-center justify-between border-b border-border bg-surface-subtle px-4 py-2.5">
-          <div className="flex items-center gap-2 font-mono text-xs text-foreground">
-            <Terminal className="h-3.5 w-3.5 text-accent" />
-            <span>ved@portfolio:~$</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden font-mono text-[10px] uppercase tracking-widest text-subtle sm:inline">
-              Swiss Shell · Ctrl+`
-            </span>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close terminal"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-[2px] border border-border bg-background text-muted transition-colors hover:text-foreground cursor-pointer"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
+            key="terminal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            className="fixed inset-0 z-[55] bg-black/40 backdrop-blur-[2px]"
+            onClick={() => setOpen(false)}
+            aria-hidden="true"
+          />
 
-        {/* Scrollable Terminal Buffer with Inline Prompt */}
-        <div
-          ref={scrollRef}
-          onClick={() => {
-            const selection = window.getSelection()?.toString();
-            if (!selection) inputRef.current?.focus();
-          }}
-          className="flex-1 cursor-text space-y-3 overflow-y-auto p-4 font-mono text-xs leading-relaxed sm:p-5"
-        >
-          {entries.map((entry) => (
-            <div key={entry.id} className="space-y-1.5">
-              {entry.command !== undefined && (
-                <div className="flex items-center gap-2 text-foreground">
+          <div className="fixed bottom-5 left-1/2 z-[60] -translate-x-1/2">
+            <motion.div
+              key="terminal-panel"
+              initial={{
+                width: "min(400px, calc(100vw - 2rem))",
+                height: 50,
+                opacity: 0.9,
+              }}
+              animate={{
+                width: "min(600px, calc(100vw - 2rem))",
+                height: "min(400px, calc(100vh - 3rem))",
+                opacity: 1,
+              }}
+              exit={{
+                width: "min(400px, calc(100vw - 2rem))",
+                height: 50,
+                opacity: 0,
+              }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Interactive portfolio terminal"
+              className="flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-white/90 shadow-2xl backdrop-blur-md dark:border-white/10 dark:bg-[#0d0d0d]/85"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Swiss Terminal Header Bar */}
+              <div className="flex shrink-0 items-center justify-between border-b border-black/10 bg-surface-subtle/60 px-4 py-2.5 dark:border-white/10">
+                <div className="flex items-center gap-2 font-mono text-xs text-foreground">
+                  <Terminal className="h-3.5 w-3.5 text-accent" />
+                  <span>ved@portfolio:~$</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="hidden font-mono text-[10px] uppercase tracking-widest text-subtle sm:inline">
+                    Swiss Shell · Ctrl+`
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close terminal"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-black/10 bg-surface-subtle text-muted transition-colors hover:text-foreground dark:border-white/10 cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Scrollable Terminal Buffer with Inline Prompt */}
+              <div
+                ref={scrollRef}
+                onClick={() => {
+                  const selection = window.getSelection()?.toString();
+                  if (!selection) inputRef.current?.focus();
+                }}
+                className="flex-1 cursor-text space-y-3 overflow-y-auto p-4 font-mono text-xs leading-relaxed sm:p-5"
+              >
+                {entries.map((entry) => (
+                  <div key={entry.id} className="space-y-1.5">
+                    {entry.command !== undefined && (
+                      <div className="flex items-center gap-2 text-foreground">
+                        <span className="shrink-0 text-accent select-none">
+                          ved@portfolio:~$
+                        </span>
+                        <span>{entry.command}</span>
+                      </div>
+                    )}
+                    {entry.output && <div>{entry.output}</div>}
+                  </div>
+                ))}
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (loadingResume) return;
+                    const current = input;
+                    setInput("");
+                    void runCommand(current);
+                  }}
+                  className="flex items-center gap-2"
+                >
                   <span className="shrink-0 text-accent select-none">
                     ved@portfolio:~$
                   </span>
-                  <span>{entry.command}</span>
-                </div>
-              )}
-              {entry.output && <div>{entry.output}</div>}
-            </div>
-          ))}
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (loadingResume) return;
-              const current = input;
-              setInput("");
-              void runCommand(current);
-            }}
-            className="flex items-center gap-2"
-          >
-            <span className="shrink-0 text-accent select-none">
-              ved@portfolio:~$
-            </span>
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                if (historyIndex !== -1) setHistoryIndex(-1);
-              }}
-              onKeyDown={handleKeyDown}
-              placeholder={
-                entries.length <= 1 && cmdHistory.length === 0
-                  ? "type a command (help, projects, blogs, resume, skills, contact)..."
-                  : ""
-              }
-              aria-label="Terminal command input"
-              autoComplete="off"
-              spellCheck={false}
-              className="w-full bg-transparent text-foreground placeholder:text-subtle focus:outline-none"
-            />
-          </form>
-        </div>
-          </motion.div>
-        </motion.div>
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={input}
+                    onChange={(e) => {
+                      setInput(e.target.value);
+                      if (historyIndex !== -1) setHistoryIndex(-1);
+                    }}
+                    onKeyDown={handleKeyDown}
+                    placeholder={
+                      entries.length <= 1 && cmdHistory.length === 0
+                        ? "type a command (help, projects, blogs, resume, skills, contact)..."
+                        : ""
+                    }
+                    aria-label="Terminal command input"
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="w-full bg-transparent text-foreground placeholder:text-subtle focus:outline-none"
+                  />
+                </form>
+              </div>
+            </motion.div>
+          </div>
+        </>
       )}
     </AnimatePresence>
   );

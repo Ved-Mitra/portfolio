@@ -135,12 +135,18 @@ export default function CommandMenu({
     };
 
     const onCustomOpen = () => setOpen(true);
+    const onOpenTerminal = () => {
+      setOpen(false);
+      setQuery("");
+    };
 
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("open-command-menu", onCustomOpen);
+    window.addEventListener("open-terminal", onOpenTerminal);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("open-command-menu", onCustomOpen);
+      window.removeEventListener("open-terminal", onOpenTerminal);
     };
   }, []);
 
