@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
+import DitherNameWater from "./DitherNameWater";
 import { Crosshair, SWISS_FRAME_ROW } from "./GridFrame";
 
 const EMAIL = "vermavedmitra@gmail.com";
@@ -104,6 +105,10 @@ export default function Footer() {
         </div>
         </div>
         <div className="hidden min-[1140px]:block" aria-hidden="true" />
+      </div>
+
+      <div className="w-full border-t border-border">
+        <DitherNameWater />
       </div>
     </footer>
   );
