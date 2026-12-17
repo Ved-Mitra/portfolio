@@ -1,3 +1,12 @@
+import dns from "node:dns";
+
+// Prefer IPv4 first to avoid dual-stack IPv6 stalls on networks with broken IPv6 routing
+try {
+  dns.setDefaultResultOrder("ipv4first");
+} catch {
+  // Ignore in edge/browser-like runtimes
+}
+
 export interface HeatmapDay {
   date: string;
   count: number;
@@ -27,6 +36,38 @@ export interface LeetCodeActivity {
   weeks: (HeatmapDay | null)[][];
   badges: LeetCodeBadge[];
   available: boolean;
+}
+
+const FETCH_TIMEOUT_MS = 10000;
+const CACHE_REVALIDATE_SECONDS = 300;
+
+const globalCache = globalThis as typeof globalThis & {
+  __cachedGitHubActivity?: GitHubActivity;
+  __cachedLeetCodeActivity?: LeetCodeActivity;
+};
+
+function getCacheOptions(): RequestInit {
+  if (process.env.NODE_ENV === "development") {
+    return { cache: "no-store" };
+  }
+  return { next: { revalidate: CACHE_REVALIDATE_SECONDS } };
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    return await fetch(url, {
+      ...init,
+      ...getCacheOptions(),
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function toIsoDateUTC(date: Date): string {
@@ -72,26 +113,26 @@ function buildWeeksFromDayMap(
 export async function fetchGitHubActivity(
   username = "Ved-Mitra"
 ): Promise<GitHubActivity> {
+  const fallback = globalCache.__cachedGitHubActivity ?? {
+    username,
+    totalContributions: 0,
+    activeDays: 0,
+    weeks: [],
+    available: false,
+  };
+
   try {
-    const res = await fetch(
+    const res = await fetchWithTimeout(
       `https://github.com/users/${encodeURIComponent(username)}/contributions`,
       {
         headers: {
           "User-Agent": "portfolio-activity-fetcher",
         },
-        next: { revalidate: 3600 },
-        signal: AbortSignal.timeout(6000),
       }
     );
 
     if (!res.ok) {
-      return {
-        username,
-        totalContributions: 0,
-        activeDays: 0,
-        weeks: [],
-        available: false,
-      };
+      return fallback;
     }
 
     const html = await res.text();
@@ -135,21 +176,21 @@ export async function fetchGitHubActivity(
     const endDate = maxDateStr ? new Date(`${maxDateStr}T00:00:00Z`) : new Date();
     const weeks = buildWeeksFromDayMap(dayMap, endDate, 52);
 
-    return {
+    const result: GitHubActivity = {
       username,
       totalContributions,
       activeDays,
       weeks,
       available: dayMap.size > 0,
     };
+
+    if (result.available) {
+      globalCache.__cachedGitHubActivity = result;
+    }
+
+    return result.available ? result : fallback;
   } catch {
-    return {
-      username,
-      totalContributions: 0,
-      activeDays: 0,
-      weeks: [],
-      available: false,
-    };
+    return fallback;
   }
 }
 
@@ -171,7 +212,7 @@ function countToLeetCodeLevel(count: number): 0 | 1 | 2 | 3 | 4 {
 export async function fetchLeetCodeActivity(
   username = "Ved_Mitra_Verma"
 ): Promise<LeetCodeActivity> {
-  const empty: LeetCodeActivity = {
+  const fallback = globalCache.__cachedLeetCodeActivity ?? {
     username,
     totalSubmissions: 0,
     totalActiveDays: 0,
@@ -183,7 +224,7 @@ export async function fetchLeetCodeActivity(
 
   try {
     const prevYear = new Date().getUTCFullYear() - 1;
-    const res = await fetch("https://leetcode.com/graphql", {
+    const res = await fetchWithTimeout("https://leetcode.com/graphql", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -210,11 +251,9 @@ export async function fetchLeetCodeActivity(
         }`,
         variables: { username, prevYear },
       }),
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(6000),
     });
 
-    if (!res.ok) return empty;
+    if (!res.ok) return fallback;
 
     const json = (await res.json()) as {
       data?: {
@@ -238,7 +277,7 @@ export async function fetchLeetCodeActivity(
     };
 
     const user = json.data?.matchedUser;
-    if (!user) return empty;
+    if (!user) return fallback;
 
     const rawDayCounts = new Map<string, number>();
     const calendars = [
@@ -286,7 +325,7 @@ export async function fetchLeetCodeActivity(
       creationDate: b.creationDate,
     }));
 
-    return {
+    const result: LeetCodeActivity = {
       username,
       totalSubmissions,
       totalActiveDays: user.curr?.totalActiveDays ?? 0,
@@ -295,7 +334,13 @@ export async function fetchLeetCodeActivity(
       badges,
       available: weeks.length > 0,
     };
+
+    if (result.available) {
+      globalCache.__cachedLeetCodeActivity = result;
+    }
+
+    return result.available ? result : fallback;
   } catch {
-    return empty;
+    return fallback;
   }
 }

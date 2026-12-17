@@ -136,6 +136,7 @@ export default function ActivitySection({
                         alt={badge.displayName}
                         width={22}
                         height={22}
+                        unoptimized
                         className="h-[22px] w-[22px] object-contain"
                       />
                       <div className="flex flex-col">

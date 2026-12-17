@@ -13,6 +13,8 @@ import { getTechStack } from "@/helpers/techSkills";
 import { fetchGitHubActivity, fetchLeetCodeActivity } from "@/lib/activity";
 import { getAllPosts } from "@/lib/blogs";
 
+export const revalidate = 300;
+
 export default async function Home() {
   const featuredProjects = getFeaturedProjects();
   const techStack = getTechStack();
