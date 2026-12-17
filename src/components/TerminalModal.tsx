@@ -642,7 +642,7 @@ export default function TerminalModal({
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="hidden font-mono text-[10px] uppercase tracking-widest text-subtle sm:inline">
-                    Swiss Shell · Ctrl+`
+                    Ctrl+`
                   </span>
                   <button
                     type="button"
