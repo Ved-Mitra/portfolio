@@ -7,7 +7,7 @@ import ActivitySection from "@/components/ActivitySection";
 import LiveClock from "@/components/LiveClock";
 import ProjectTile from "@/components/ProjectTile";
 import TitleTransition from "@/components/TitleTransition";
-import WireframePolyhedron from "@/components/WireframePolyhedron";
+import TesseractCanvas from "@/components/TesseractCanvas";
 import { getFeaturedProjects } from "@/data/projects";
 import { getTechStack } from "@/helpers/techSkills";
 import { fetchGitHubActivity, fetchLeetCodeActivity } from "@/lib/activity";
@@ -118,7 +118,7 @@ export default async function Home() {
               <LiveClock />
             </div>
 
-            <WireframePolyhedron />
+            <TesseractCanvas />
           </aside>
         </div>
       </SectionBand>
