@@ -193,7 +193,7 @@ export default function CommandMenu({
           animate={{
             width: open
               ? "min(520px, calc(100vw - 2rem))"
-              : "min(350px, calc(100vw - 2rem))",
+              : "min(400px, calc(100vw - 2rem))",
           }}
           transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
           className="overflow-hidden rounded-2xl border border-black/10 bg-white/90 shadow-2xl backdrop-blur-md dark:border-white/10 dark:bg-[#0d0d0d]/85"
@@ -389,7 +389,7 @@ export default function CommandMenu({
                 </button>
               </div>
             ) : (
-              <div className="flex h-11 items-center justify-between gap-2 px-3.5 select-none">
+              <div className="flex h-[50px] items-center justify-between gap-2 px-3.5 select-none">
                 <button
                   type="button"
                   onClick={openPalette}
