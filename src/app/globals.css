@@ -71,12 +71,12 @@ p {
   background-size: 20px 20px;
 }
 
-/* Spotlight-revealed 10px background grid */
+/* Spotlight-revealed 15px background grid */
 .spotlight-grid-lines {
   background-image:
     linear-gradient(to right, rgba(14, 116, 144, 0.45) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(14, 116, 144, 0.45) 1px, transparent 1px);
-  background-size: 10px 10px;
+  background-size: 15px 15px;
   -webkit-mask-image: radial-gradient(
     circle 100px at var(--x, -999px) var(--y, -999px),
     rgba(0, 0, 0, 1) 0%,
