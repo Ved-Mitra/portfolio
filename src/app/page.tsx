@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import { FaLinkedin } from "react-icons/fa";
@@ -8,6 +7,7 @@ import ActivitySection from "@/components/ActivitySection";
 import LiveClock from "@/components/LiveClock";
 import ProjectTile from "@/components/ProjectTile";
 import TitleTransition from "@/components/TitleTransition";
+import WireframePolyhedron from "@/components/WireframePolyhedron";
 import { getFeaturedProjects } from "@/data/projects";
 import { getTechStack } from "@/helpers/techSkills";
 import { fetchGitHubActivity, fetchLeetCodeActivity } from "@/lib/activity";
@@ -118,46 +118,7 @@ export default async function Home() {
               <LiveClock />
             </div>
 
-            <div className="flex flex-1 items-center justify-center p-6">
-              <div className="relative aspect-square w-44 overflow-hidden rounded-[4px] border border-border bg-surface-subtle sm:w-48">
-                <Image
-                  src="/my-image.jpeg"
-                  alt="Ved Mitra Verma"
-                  fill
-                  priority
-                  sizes="192px"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2 px-5 py-4">
-              <div className="font-mono text-[10px] uppercase tracking-widest text-subtle">
-                Currently Building
-              </div>
-              <div className="space-y-1.5 font-mono text-xs">
-                <Link
-                  href="/projects/autotype"
-                  className="flex items-center justify-between text-foreground transition-colors hover:text-accent"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                    <span>Autotype</span>
-                  </span>
-                  <span className="text-[11px] text-subtle">Rust</span>
-                </Link>
-                <Link
-                  href="/projects/speakify"
-                  className="flex items-center justify-between text-foreground transition-colors hover:text-accent"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                    <span>Speakify</span>
-                  </span>
-                  <span className="text-[11px] text-subtle">Flutter</span>
-                </Link>
-              </div>
-            </div>
+            <WireframePolyhedron />
           </aside>
         </div>
       </SectionBand>
