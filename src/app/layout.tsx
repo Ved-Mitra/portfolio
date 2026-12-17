@@ -9,6 +9,7 @@ import SpotlightGrid from "@/components/SpotlightGrid";
 import { SWISS_FRAME_ROW } from "@/components/GridFrame";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import CommandMenu from "@/components/CommandMenu";
+import GoToTop from "@/components/GoToTop";
 import TerminalModal from "@/components/TerminalModal";
 import { ProjectData } from "@/data/projects";
 import { getTechStack } from "@/helpers/techSkills";
@@ -97,6 +98,7 @@ export default function RootLayout({
             <div className="hidden min-[1140px]:block" aria-hidden="true" />
           </div>
           <Footer />
+          <GoToTop />
           <CommandMenu projects={commandProjects} posts={commandPosts} />
           <TerminalModal
             projects={terminalProjects}

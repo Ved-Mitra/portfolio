@@ -107,7 +107,7 @@ export default function Footer() {
         <div className="hidden min-[1140px]:block" aria-hidden="true" />
       </div>
 
-      <div className="w-full border-t border-border">
+      <div className="w-full border-t border-border pb-20">
         <DitherNameWater />
       </div>
     </footer>
