@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
 type Vec4 = readonly [number, number, number, number];
 type Edge = readonly [number, number];
@@ -37,6 +38,8 @@ const JUMP_POINTS = [
 ];
 
 const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/\\#*_";
+const SPAWN_INTERVAL_S = 0.2; // 5 shooting stars per second
+const emptySubscribe = () => () => {};
 
 interface AmbientStar {
   x: number;
@@ -107,6 +110,12 @@ function rotate4D(
 }
 
 export default function NotFoundExperience() {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [progress, setProgress] = useState<number>(0);
   const [arrived, setArrived] = useState<boolean>(false);
@@ -122,6 +131,16 @@ export default function NotFoundExperience() {
   useEffect(() => {
     arrivedRef.current = arrived;
   }, [arrived]);
+
+  // Lock body scroll while standalone 404 is mounted
+  useEffect(() => {
+    if (!mounted) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mounted]);
 
   // 2.0s trajectory loading phase (skips straight to final state under reduced motion)
   useEffect(() => {
@@ -209,8 +228,9 @@ export default function NotFoundExperience() {
     return () => cancelAnimationFrame(rafId);
   }, [targetWord, arrived, reducedMotion]);
 
-  // Full-viewport falling stars + shooting stars background canvas
+  // Full-viewport falling stars + 5/sec shooting stars background canvas
   useEffect(() => {
+    if (!mounted) return;
     const canvas = starsCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -221,7 +241,7 @@ export default function NotFoundExperience() {
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const STAR_COUNT = 78;
+    const STAR_COUNT = 80;
     const ambientStars: AmbientStar[] = Array.from({ length: STAR_COUNT }, () => {
       const depth = 0.35 + Math.random() * 0.65;
       return {
@@ -237,16 +257,17 @@ export default function NotFoundExperience() {
     const shootingStars: ShootingStar[] = [];
 
     const spawnShootingStar = () => {
-      const speed = 560 + Math.random() * 300;
-      const angle = (128 + Math.random() * 14) * (Math.PI / 180); // top-right -> bottom-left
+      if (shootingStars.length >= 40) return;
+      const speed = 620 + Math.random() * 340;
+      const angle = (126 + Math.random() * 16) * (Math.PI / 180); // top-right -> bottom-left
       shootingStars.push({
-        x: width * (0.25 + Math.random() * 0.85),
-        y: -20 + Math.random() * (height * 0.35),
+        x: width * (0.15 + Math.random() * 0.95),
+        y: -24 + Math.random() * (height * 0.45),
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        length: 75 + Math.random() * 75,
+        length: 75 + Math.random() * 85,
         life: 0,
-        maxLife: 0.75 + Math.random() * 0.45,
+        maxLife: 0.65 + Math.random() * 0.45,
       });
     };
 
@@ -310,9 +331,13 @@ export default function NotFoundExperience() {
       };
     }
 
+    // Seed two initial streaks so the night sky is alive immediately
+    spawnShootingStar();
+    spawnShootingStar();
+
     let rafId = 0;
     let lastTime = performance.now();
-    let nextStreakIn = 0.6;
+    let spawnAccumulator = 0;
 
     const loop = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
@@ -330,10 +355,10 @@ export default function NotFoundExperience() {
         }
       }
 
-      nextStreakIn -= dt;
-      if (nextStreakIn <= 0) {
+      spawnAccumulator += dt;
+      while (spawnAccumulator >= SPAWN_INTERVAL_S) {
+        spawnAccumulator -= SPAWN_INTERVAL_S;
         spawnShootingStar();
-        nextStreakIn = 1.6 + Math.random() * 2.2;
       }
 
       for (let i = shootingStars.length - 1; i >= 0; i--) {
@@ -356,10 +381,11 @@ export default function NotFoundExperience() {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", onResize);
     };
-  }, []);
+  }, [mounted]);
 
   // 4D Tesseract HTML5 Canvas renderer
   useEffect(() => {
+    if (!mounted) return;
     const container = tesseractContainerRef.current;
     const canvas = tesseractCanvasRef.current;
     if (!container || !canvas) return;
@@ -399,7 +425,6 @@ export default function NotFoundExperience() {
       const cy = h / 2;
       const scale = size * 0.25;
 
-      // Subtle cyan core glow at the center of the 4D hypercube
       const coreR = scale * 0.72;
       const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
       coreGrad.addColorStop(0, "rgba(56, 189, 248, 0.24)");
@@ -499,12 +524,12 @@ export default function NotFoundExperience() {
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
     };
-  }, []);
+  }, [mounted]);
 
   const isNowhere = targetWord === "nowhere";
 
-  return (
-    <div className="fixed inset-0 z-[100] overflow-hidden bg-[#050505] text-white">
+  const overlay = (
+    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden bg-[#050505] text-white">
       {/* Full-viewport falling & shooting stars canvas */}
       <canvas
         ref={starsCanvasRef}
@@ -513,7 +538,7 @@ export default function NotFoundExperience() {
       />
 
       {/* Centered borderless 404 experience */}
-      <div className="relative z-10 flex h-full w-full flex-col items-center justify-center overflow-y-auto px-5 py-12 text-center">
+      <div className="relative z-10 flex w-full flex-col items-center justify-center px-5 py-8 text-center">
         <div className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">
           ERR 404 <span className="text-sky-400">{"//"}</span> SPATIAL JUMP
         </div>
@@ -607,4 +632,10 @@ export default function NotFoundExperience() {
       </div>
     </div>
   );
+
+  if (mounted) {
+    return createPortal(overlay, document.body);
+  }
+
+  return overlay;
 }
