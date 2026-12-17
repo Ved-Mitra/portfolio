@@ -5,8 +5,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SideNav from "@/components/SideNav";
-import CursorGlow from "@/components/CursorGlow";
-import OuterGridTrail from "@/components/OuterGridTrail";
+import SpotlightGrid from "@/components/SpotlightGrid";
 import { SWISS_FRAME_ROW } from "@/components/GridFrame";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import CommandMenu from "@/components/CommandMenu";
@@ -85,8 +84,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-accent/20 selection:text-foreground">
         <ThemeProvider>
-          <OuterGridTrail />
-          <CursorGlow />
+          <SpotlightGrid />
           <Navbar />
           <div className={`${SWISS_FRAME_ROW} flex-1`}>
             <SideNav />

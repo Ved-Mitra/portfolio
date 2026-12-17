@@ -71,19 +71,44 @@ p {
   background-size: 20px 20px;
 }
 
-/* Full-page subtle cursor-tracking surface tint */
-.cursor-surface-glow {
-  background: radial-gradient(
-    50px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
-    rgba(9, 9, 11, 0.06),
+/* Spotlight-revealed 32px background grid */
+.spotlight-grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(8, 145, 178, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(8, 145, 178, 0.2) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(
+    circle 100px at var(--x, -999px) var(--y, -999px),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.35) 50%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle 100px at var(--x, -999px) var(--y, -999px),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.35) 50%,
     transparent 100%
   );
 }
 
-html.dark .cursor-surface-glow {
+html.dark .spotlight-grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.22) 1px, transparent 1px);
+}
+
+.spotlight-grid-tint {
   background: radial-gradient(
-    50px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
-    rgba(255, 255, 255, 0.06),
+    circle 100px at var(--x, -999px) var(--y, -999px),
+    rgba(8, 145, 178, 0.045) 0%,
+    transparent 100%
+  );
+}
+
+html.dark .spotlight-grid-tint {
+  background: radial-gradient(
+    circle 100px at var(--x, -999px) var(--y, -999px),
+    rgba(56, 189, 248, 0.04) 0%,
     transparent 100%
   );
 }
