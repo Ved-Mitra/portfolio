@@ -38,24 +38,40 @@ const JUMP_POINTS = [
 
 const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/\\#*_";
 
+interface AmbientStar {
+  x: number;
+  y: number;
+  radius: number;
+  alpha: number;
+  vx: number;
+  vy: number;
+}
+
+interface ShootingStar {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  length: number;
+  life: number;
+  maxLife: number;
+}
+
 function computeTrajectoryProgress(elapsedMs: number): number {
   if (elapsedMs <= 0) return 0;
   if (elapsedMs >= 2000) return 100;
 
-  // 0..1350ms: smooth cubic-out to 94%
   if (elapsedMs < 1350) {
     const t = elapsedMs / 1350;
     const eased = 1 - Math.pow(1 - t, 3);
     return eased * 94;
   }
 
-  // 1350..1780ms: brief hesitation between 94% and 98.5%
   if (elapsedMs < 1780) {
     const t = (elapsedMs - 1350) / (1780 - 1350);
     return 94 + t * 4.5;
   }
 
-  // 1780..2000ms: snap cleanly to 100%
   const t = (elapsedMs - 1780) / (2000 - 1780);
   return 98.5 + t * 1.5;
 }
@@ -67,25 +83,21 @@ function rotate4D(
   axz: number,
   ayz: number
 ): Vec4 {
-  // XW plane rotation (4D morph)
   const cxw = Math.cos(axw);
   const sxw = Math.sin(axw);
   const x1 = x * cxw - w * sxw;
   const w1 = x * sxw + w * cxw;
 
-  // YW plane rotation (4D morph)
   const cyw = Math.cos(ayw);
   const syw = Math.sin(ayw);
   const y1 = y * cyw - w1 * syw;
   const w2 = y * syw + w1 * cyw;
 
-  // XZ 3D rotation
   const cxz = Math.cos(axz);
   const sxz = Math.sin(axz);
   const x2 = x1 * cxz - z * sxz;
   const z1 = x1 * sxz + z * cxz;
 
-  // YZ 3D tilt
   const cyz = Math.cos(ayz);
   const syz = Math.sin(ayz);
   const y2 = y1 * cyz - z1 * syz;
@@ -103,8 +115,9 @@ export default function NotFoundExperience() {
 
   const arrivedRef = useRef<boolean>(false);
   const reducedMotionRef = useRef<boolean>(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const starsCanvasRef = useRef<HTMLCanvasElement>(null);
+  const tesseractContainerRef = useRef<HTMLDivElement>(null);
+  const tesseractCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     arrivedRef.current = arrived;
@@ -180,8 +193,7 @@ export default function NotFoundExperience() {
         if (i < resolvedCount || t >= 1) {
           next += targetWord[i];
         } else {
-          next +=
-            SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+          next += SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
         }
       }
 
@@ -197,10 +209,159 @@ export default function NotFoundExperience() {
     return () => cancelAnimationFrame(rafId);
   }, [targetWord, arrived, reducedMotion]);
 
+  // Full-viewport falling stars + shooting stars background canvas
+  useEffect(() => {
+    const canvas = starsCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const STAR_COUNT = 78;
+    const ambientStars: AmbientStar[] = Array.from({ length: STAR_COUNT }, () => {
+      const depth = 0.35 + Math.random() * 0.65;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: 0.5 + depth * 1.0,
+        alpha: 0.15 + depth * 0.3,
+        vx: -8 * depth,
+        vy: 14 * depth + 6,
+      };
+    });
+
+    const shootingStars: ShootingStar[] = [];
+
+    const spawnShootingStar = () => {
+      const speed = 560 + Math.random() * 300;
+      const angle = (128 + Math.random() * 14) * (Math.PI / 180); // top-right -> bottom-left
+      shootingStars.push({
+        x: width * (0.25 + Math.random() * 0.85),
+        y: -20 + Math.random() * (height * 0.35),
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        length: 75 + Math.random() * 75,
+        life: 0,
+        maxLife: 0.75 + Math.random() * 0.45,
+      });
+    };
+
+    const syncSize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    syncSize();
+
+    const drawStars = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      for (const s of ambientStars) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const st of shootingStars) {
+        const progressRatio = st.life / st.maxLife;
+        const fade = Math.sin(progressRatio * Math.PI);
+        const speedMag = Math.hypot(st.vx, st.vy) || 1;
+        const tailX = st.x - (st.vx / speedMag) * st.length;
+        const tailY = st.y - (st.vy / speedMag) * st.length;
+
+        const grad = ctx.createLinearGradient(tailX, tailY, st.x, st.y);
+        grad.addColorStop(0, "rgba(56, 189, 248, 0)");
+        grad.addColorStop(0.55, `rgba(56, 189, 248, ${(0.35 * fade).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(255, 255, 255, ${(0.9 * fade).toFixed(3)})`);
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(st.x, st.y);
+        ctx.stroke();
+
+        ctx.fillStyle = `rgba(224, 242, 254, ${(0.95 * fade).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const onResize = () => {
+      syncSize();
+      if (isReduced) drawStars();
+    };
+    window.addEventListener("resize", onResize);
+
+    if (isReduced) {
+      drawStars();
+      return () => {
+        window.removeEventListener("resize", onResize);
+      };
+    }
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    let nextStreakIn = 0.6;
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      for (const s of ambientStars) {
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+
+        if (s.x < -4) s.x = width + 4;
+        if (s.x > width + 4) s.x = -4;
+        if (s.y > height + 4) {
+          s.y = -4;
+          s.x = Math.random() * width;
+        }
+      }
+
+      nextStreakIn -= dt;
+      if (nextStreakIn <= 0) {
+        spawnShootingStar();
+        nextStreakIn = 1.6 + Math.random() * 2.2;
+      }
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x += st.vx * dt;
+        st.y += st.vy * dt;
+        st.life += dt;
+        if (st.life >= st.maxLife) {
+          shootingStars.splice(i, 1);
+        }
+      }
+
+      drawStars();
+      rafId = requestAnimationFrame(loop);
+    };
+
+    rafId = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
   // 4D Tesseract HTML5 Canvas renderer
   useEffect(() => {
-    const container = containerRef.current;
-    const canvas = canvasRef.current;
+    const container = tesseractContainerRef.current;
+    const canvas = tesseractCanvasRef.current;
     if (!container || !canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -234,7 +395,6 @@ export default function NotFoundExperience() {
       const h = container.clientHeight || 220;
       ctx.clearRect(0, 0, w, h);
 
-      const isDark = document.documentElement.classList.contains("dark");
       const cx = w / 2;
       const cy = h / 2;
       const scale = size * 0.25;
@@ -242,34 +402,25 @@ export default function NotFoundExperience() {
       // Subtle cyan core glow at the center of the 4D hypercube
       const coreR = scale * 0.72;
       const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
-      if (isDark) {
-        coreGrad.addColorStop(0, "rgba(56, 189, 248, 0.22)");
-        coreGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.06)");
-        coreGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
-      } else {
-        coreGrad.addColorStop(0, "rgba(8, 145, 178, 0.16)");
-        coreGrad.addColorStop(0.55, "rgba(8, 145, 178, 0.04)");
-        coreGrad.addColorStop(1, "rgba(8, 145, 178, 0)");
-      }
+      coreGrad.addColorStop(0, "rgba(56, 189, 248, 0.24)");
+      coreGrad.addColorStop(0.55, "rgba(56, 189, 248, 0.06)");
+      coreGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
       ctx.fillStyle = coreGrad;
       ctx.beginPath();
       ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Slight unstable jitter during trajectory loading
       const jitter =
         !arrivedRef.current && !reducedMotionRef.current ? (Math.random() - 0.5) * 0.03 : 0;
 
       const projected = TESSERACT_VERTICES.map((v) => {
         const [rx, ry, rz, rw] = rotate4D(v, axw + jitter, ayw, axz, ayz);
-        // 4D -> 3D perspective projection
         const wDist = 2.85;
         const wFactor = 1.65 / (wDist - rw);
         const x3 = rx * wFactor;
         const y3 = ry * wFactor;
         const z3 = rz * wFactor;
 
-        // 3D -> 2D perspective projection
         const zDist = 4.2;
         const zFactor = (scale * 3.1) / (zDist - z3);
         return {
@@ -290,11 +441,9 @@ export default function NotFoundExperience() {
         const p1 = projected[edge.a];
         const p2 = projected[edge.b];
         const t = Math.max(0, Math.min(1, (edge.avgDepth + 1.4) / 2.8));
-        const alpha = 0.12 + t * 0.68;
+        const alpha = 0.12 + t * 0.7;
 
-        ctx.strokeStyle = isDark
-          ? `rgba(255, 255, 255, ${alpha.toFixed(3)})`
-          : `rgba(9, 9, 11, ${alpha.toFixed(3)})`;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.moveTo(p1.px, p1.py);
         ctx.lineTo(p2.px, p2.py);
@@ -305,12 +454,8 @@ export default function NotFoundExperience() {
         const t = Math.max(0, Math.min(1, (p.depth + 1.4) / 2.8));
         ctx.fillStyle =
           t > 0.65
-            ? isDark
-              ? `rgba(186, 230, 253, ${(0.55 + t * 0.4).toFixed(3)})`
-              : `rgba(8, 145, 178, ${(0.55 + t * 0.4).toFixed(3)})`
-            : isDark
-              ? `rgba(255, 255, 255, ${(0.18 + t * 0.45).toFixed(3)})`
-              : `rgba(9, 9, 11, ${(0.18 + t * 0.45).toFixed(3)})`;
+            ? `rgba(186, 230, 253, ${(0.55 + t * 0.4).toFixed(3)})`
+            : `rgba(255, 255, 255, ${(0.18 + t * 0.45).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(p.px, p.py, 1.1 + t * 0.7, 0, Math.PI * 2);
         ctx.fill();
@@ -323,19 +468,10 @@ export default function NotFoundExperience() {
     });
     resizeObserver.observe(container);
 
-    const themeObserver = new MutationObserver(() => {
-      if (reducedMotionRef.current) draw();
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
     if (isReduced) {
       draw();
       return () => {
         resizeObserver.disconnect();
-        themeObserver.disconnect();
       };
     }
 
@@ -362,31 +498,35 @@ export default function NotFoundExperience() {
     return () => {
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
-      themeObserver.disconnect();
     };
   }, []);
 
   const isNowhere = targetWord === "nowhere";
 
   return (
-    <div className="bg-swiss-dots flex min-h-[calc(100vh-14rem)] w-full flex-col items-center justify-center px-5 py-16">
-      <div className="flex w-full max-w-xl flex-col items-center bg-background/90 px-6 py-12 text-center border border-border">
-        {/* Status tag */}
-        <div className="font-mono text-[11px] uppercase tracking-widest text-subtle">
-          ERR 404 <span className="text-accent">{"//"}</span> SPATIAL JUMP
+    <div className="fixed inset-0 z-[100] overflow-hidden bg-[#050505] text-white">
+      {/* Full-viewport falling & shooting stars canvas */}
+      <canvas
+        ref={starsCanvasRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 h-full w-full"
+      />
+
+      {/* Centered borderless 404 experience */}
+      <div className="relative z-10 flex h-full w-full flex-col items-center justify-center overflow-y-auto px-5 py-12 text-center">
+        <div className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">
+          ERR 404 <span className="text-sky-400">{"//"}</span> SPATIAL JUMP
         </div>
 
-        {/* 4D Tesseract Centerpiece */}
         <div
-          ref={containerRef}
+          ref={tesseractContainerRef}
           className="my-6 h-[200px] w-[200px] sm:h-[220px] sm:w-[220px]"
           aria-label="Rotating 4D Tesseract hypercube"
         >
-          <canvas ref={canvasRef} className="block h-full w-full" />
+          <canvas ref={tesseractCanvasRef} className="block h-full w-full" />
         </div>
 
-        {/* Phase 1 (0..2s Loading) -> Phase 2 & 3 (Arrival + Jump Points) */}
-        <div className="flex min-h-[156px] w-full flex-col items-center justify-start">
+        <div className="flex min-h-[156px] w-full max-w-xl flex-col items-center justify-start">
           <AnimatePresence mode="wait">
             {!arrived ? (
               <motion.div
@@ -397,13 +537,13 @@ export default function NotFoundExperience() {
                 transition={{ duration: 0.22 }}
                 className="flex w-64 flex-col gap-2 pt-2 sm:w-72"
               >
-                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-muted">
+                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-zinc-400">
                   <span>Calculating trajectory...</span>
-                  <span className="tabular-nums text-foreground">{progress}%</span>
+                  <span className="tabular-nums text-white">{progress}%</span>
                 </div>
-                <div className="h-[2px] w-full overflow-hidden bg-border">
+                <div className="h-[2px] w-full overflow-hidden bg-white/10">
                   <div
-                    className="h-full bg-accent transition-[width] duration-75 ease-out"
+                    className="h-full bg-sky-400 transition-[width] duration-75 ease-out"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -417,21 +557,21 @@ export default function NotFoundExperience() {
                 className="flex flex-col items-center gap-6"
               >
                 <div className="space-y-2">
-                  <h1 className="font-mono text-base font-medium tracking-tight text-foreground sm:text-lg">
+                  <h1 className="font-mono text-base font-medium tracking-tight text-white sm:text-lg">
                     You have arrived at your{" "}
-                    <span className="inline-flex min-w-[12.5ch] justify-center">
+                    <span className="inline-flex min-w-[11.5ch] justify-start">
                       <span
                         className={`inline-block px-1.5 py-0.5 font-mono transition-colors duration-150 ${
                           isNowhere
-                            ? "bg-foreground text-background"
-                            : "border border-border bg-surface text-foreground"
+                            ? "bg-white text-black"
+                            : "border border-white/20 bg-white/[0.04] text-white"
                         }`}
                       >
                         {displayWord}
                       </span>
                     </span>
                   </h1>
-                  <p className="font-mono text-xs text-subtle">
+                  <p className="font-mono text-xs text-zinc-500">
                     Please select a jump point
                   </p>
                 </div>
@@ -453,7 +593,7 @@ export default function NotFoundExperience() {
                     >
                       <Link
                         href={item.href}
-                        className="inline-flex items-center rounded-[3px] border border-border bg-surface px-3.5 py-2 font-mono text-xs text-foreground transition-colors hover:border-foreground/30 hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                        className="inline-flex items-center rounded-[3px] border border-white/15 bg-white/[0.03] px-3.5 py-2 font-mono text-xs text-white transition-colors hover:border-white/35 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sky-400"
                       >
                         {item.label}
                       </Link>
