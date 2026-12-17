@@ -36,7 +36,7 @@ export default function Footer() {
               <span>Ved Mitra Verma</span>
             </div>
             <p className="font-mono text-[11px] text-subtle">
-              © {new Date().getFullYear()} · Built with Next.js &amp; Swiss Grid Precision · Press{" "}
+              © {new Date().getFullYear()} · Press{" "}
               <kbd className="rounded-[2px] border border-border bg-surface px-1 py-0.5 text-[10px] text-foreground">
                 ⌘K
               </kbd>{" "}
