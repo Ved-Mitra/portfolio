@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { cache } from "react";
 
 const BLOGS_DIR = path.join(process.cwd(), "src", "content", "blogs");
 
@@ -82,7 +83,7 @@ function estimateReadingTime(text: string): string {
   return `${minutes} min read`;
 }
 
-export function getAllPosts(): BlogPostMeta[] {
+export const getAllPosts = cache((): BlogPostMeta[] => {
   if (!fs.existsSync(BLOGS_DIR)) {
     return [];
   }
@@ -115,7 +116,7 @@ export function getAllPosts(): BlogPostMeta[] {
     .filter((post): post is BlogPostMeta => post !== null);
 
   return posts.sort((a, b) => (a.date < b.date ? 1 : -1));
-}
+});
 
 export function getPostBySlug(slug: string): BlogPost | null {
   if (!fs.existsSync(BLOGS_DIR)) return null;

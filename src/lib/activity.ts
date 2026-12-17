@@ -38,12 +38,20 @@ export interface LeetCodeActivity {
   available: boolean;
 }
 
-const FETCH_TIMEOUT_MS = 10000;
+const FETCH_TIMEOUT_MS = 1500;
 const CACHE_REVALIDATE_SECONDS = 300;
+const DEV_TTL_MS = 5 * 60 * 1000;
+
+interface DevCacheEntry<T> {
+  data: T;
+  expiresAt: number;
+}
 
 const globalCache = globalThis as typeof globalThis & {
   __cachedGitHubActivity?: GitHubActivity;
   __cachedLeetCodeActivity?: LeetCodeActivity;
+  __devGitHubTtl?: DevCacheEntry<GitHubActivity>;
+  __devLeetCodeTtl?: DevCacheEntry<LeetCodeActivity>;
 };
 
 function getCacheOptions(): RequestInit {
@@ -57,17 +65,11 @@ async function fetchWithTimeout(
   url: string,
   init: RequestInit
 ): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    return await fetch(url, {
-      ...init,
-      ...getCacheOptions(),
-      signal: controller.signal,
-    });
-  } finally {
-    clearTimeout(timer);
-  }
+  return fetch(url, {
+    ...init,
+    ...getCacheOptions(),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
 }
 
 function toIsoDateUTC(date: Date): string {
@@ -113,6 +115,15 @@ function buildWeeksFromDayMap(
 export async function fetchGitHubActivity(
   username = "Ved-Mitra"
 ): Promise<GitHubActivity> {
+  if (
+    process.env.NODE_ENV === "development" &&
+    globalCache.__devGitHubTtl &&
+    globalCache.__devGitHubTtl.expiresAt > Date.now() &&
+    globalCache.__devGitHubTtl.data.username === username
+  ) {
+    return globalCache.__devGitHubTtl.data;
+  }
+
   const fallback = globalCache.__cachedGitHubActivity ?? {
     username,
     totalContributions: 0,
@@ -186,6 +197,12 @@ export async function fetchGitHubActivity(
 
     if (result.available) {
       globalCache.__cachedGitHubActivity = result;
+      if (process.env.NODE_ENV === "development") {
+        globalCache.__devGitHubTtl = {
+          data: result,
+          expiresAt: Date.now() + DEV_TTL_MS,
+        };
+      }
     }
 
     return result.available ? result : fallback;
@@ -212,6 +229,15 @@ function countToLeetCodeLevel(count: number): 0 | 1 | 2 | 3 | 4 {
 export async function fetchLeetCodeActivity(
   username = "Ved_Mitra_Verma"
 ): Promise<LeetCodeActivity> {
+  if (
+    process.env.NODE_ENV === "development" &&
+    globalCache.__devLeetCodeTtl &&
+    globalCache.__devLeetCodeTtl.expiresAt > Date.now() &&
+    globalCache.__devLeetCodeTtl.data.username === username
+  ) {
+    return globalCache.__devLeetCodeTtl.data;
+  }
+
   const fallback = globalCache.__cachedLeetCodeActivity ?? {
     username,
     totalSubmissions: 0,
@@ -337,6 +363,12 @@ export async function fetchLeetCodeActivity(
 
     if (result.available) {
       globalCache.__cachedLeetCodeActivity = result;
+      if (process.env.NODE_ENV === "development") {
+        globalCache.__devLeetCodeTtl = {
+          data: result,
+          expiresAt: Date.now() + DEV_TTL_MS,
+        };
+      }
     }
 
     return result.available ? result : fallback;

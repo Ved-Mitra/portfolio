@@ -1,28 +1,25 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import { FaLinkedin } from "react-icons/fa";
 import { SiGithub } from "react-icons/si";
 import { SectionBand, SectionHeader } from "@/components/GridFrame";
-import ActivitySection from "@/components/ActivitySection";
+import ActivityLoader from "@/components/ActivityLoader";
+import ActivitySkeleton from "@/components/ActivitySkeleton";
 import LiveClock from "@/components/LiveClock";
 import ProjectTile from "@/components/ProjectTile";
 import TitleTransition from "@/components/TitleTransition";
 import TesseractCanvas from "@/components/TesseractCanvas";
 import { getFeaturedProjects } from "@/data/projects";
 import { getTechStack } from "@/helpers/techSkills";
-import { fetchGitHubActivity, fetchLeetCodeActivity } from "@/lib/activity";
 import { getAllPosts } from "@/lib/blogs";
 
 export const revalidate = 300;
 
-export default async function Home() {
+export default function Home() {
   const featuredProjects = getFeaturedProjects();
   const techStack = getTechStack();
   const recentPosts = getAllPosts().slice(0, 3);
-  const [githubActivity, leetcodeActivity] = await Promise.all([
-    fetchGitHubActivity("Ved-Mitra"),
-    fetchLeetCodeActivity("Ved_Mitra_Verma"),
-  ]);
 
   return (
     <div className="flex flex-col">
@@ -169,7 +166,9 @@ export default async function Home() {
       {/* 04 // ACTIVITY */}
       <SectionBand>
         <SectionHeader index="04" title="Activity" />
-        <ActivitySection github={githubActivity} leetcode={leetcodeActivity} />
+        <Suspense fallback={<ActivitySkeleton />}>
+          <ActivityLoader />
+        </Suspense>
       </SectionBand>
 
       {/* 05 // RECENT WRITING */}
